@@ -19,6 +19,9 @@ DIRECTION_WORDS = {"위", "아래", "위쪽", "아래쪽", "위층", "아래층"
 COND_ENDINGS = {"면", "으면"}
 HONORIFIC = {"시", "으시"}
 PAST = {"었", "았", "였"}
+# 사후 탐색(exp/rule-v2, 병합하지 않음): 켜 둔 규칙 보강. 평가 스크립트가 하나씩 켜고 끄며 조건을 확인한다
+RULE_V2 = {"F1", "F2", "F3", "F4", "F5", "F6", "F8"}
+PAST2 = {"었었", "았었", "였었"}       # F1: kiwipiepy가 대과거를 EP 한 토큰으로 낸다(갔었어 → 가 + 었었)
 CANCEL_SINGLE = {"아니", "대신", "제외"}
 CANCEL_PAIR = {"말", "빼"}           # 뒤에 '고'
 NEG_AUX = {"말", "않", "마"}
@@ -86,7 +89,7 @@ def _is_honor(tok):
 
 
 def _is_past(tok):
-    return tok[0] in PAST and tok[1] == "EP"
+    return tok[1] == "EP" and (tok[0] in PAST or ("F1" in RULE_V2 and tok[0] in PAST2))
 
 
 def _at(toks, i):
@@ -180,6 +183,9 @@ def _read_floors(toks):
             val = -val
             used.add(start - 1)
         floors.append({"value": val, "idx": j, "used": used})
+        # F6: '3, 4층'처럼 쉼표로 이어진 앞 숫자도 같은 층 토큰의 후보로 읽는다
+        if "F6" in RULE_V2 and _at(toks, start - 1) == (",", "SP") and _at(toks, start - 2)[1] == "SN":
+            floors.append({"value": int(toks[start - 2][0]), "idx": j, "used": {start - 2, start - 1}})
     return floors
 
 
@@ -227,7 +233,7 @@ def _negation(toks, i):
     for k in range(i + 1, min(i + 5, len(toks))):
         if toks[k][0] == "싫" and _p2(toks[k]) == "VA":
             return True, None
-        if toks[k][0] == "필요":
+        if toks[k][0] == "필요" or ("F4" in RULE_V2 and toks[k][0] == "생각"):   # F4: '누를 생각 없어'
             m = k + 1
             if _is_particle(_at(toks, m)):
                 m += 1
@@ -270,7 +276,7 @@ def parse(text):
         form = tok[0]
         V, N, M = _is_V(tok), _is_N(tok), _is_M(tok)
         kind = None
-        if form in PRESS_WORDS and (V or N):
+        if (form in PRESS_WORDS or ("F8" in RULE_V2 and form == "치")) and (V or N):   # F8: '세게 쳐'
             kind = "press"
         elif form in GO_WORDS and (V or N):
             kind = "go"
@@ -280,6 +286,8 @@ def parse(text):
             kind = "press_neg"
         elif form == "되" and V and _is_past(_at(toks, _next_index(toks, i))):
             kind = "wait"                         # '됐어'는 사양
+        elif "F5" in RULE_V2 and form in ("농담", "장난") and N:     # F5: '눌러, 농담이야'
+            kind = "other"
         elif V and form not in NEUTRAL_VERBS:
             kind = "other"
         elif form == "하" and V and neg[i]:
@@ -292,6 +300,10 @@ def parse(text):
         nxt = _next_index(toks, i)
         # 1) 과거형 press·go는 명령이 아니다
         if e["kind"] in ("press", "go") and _is_past(_at(toks, nxt)):
+            e["kind"] = "other"
+            continue
+        # F3: '누를 뻔했네' (관형형 어미 + 뻔)은 일어나지 않은 일이다
+        if "F3" in RULE_V2 and e["kind"] in ("press", "go") and _at(toks, nxt)[1] == "ETM" and _at(toks, nxt + 1)[0] == "뻔":
             e["kind"] = "other"
             continue
         # 2) 부정
@@ -373,6 +385,11 @@ def parse(text):
         intent, floor = "PRESS", cands[0]
     else:
         intent = "CLARIFY"
+    # F2: '누를까 말까' (누르기·이동 + ㄹ까 + 말 + ㄹ까)는 망설임이라 되묻는다
+    if "F2" in RULE_V2 and any(t[0] == "말" and t[1].startswith("VV") and _at(toks, q - 1)[0] in ("ᆯ까", "을까")
+                               and _at(toks, q + 1)[0] in ("ᆯ까", "을까") and _at(toks, q - 2)[0] in PRESS_WORDS | GO_WORDS
+                               for q, t in enumerate(toks)):
+        intent, floor = "CLARIFY", None
     return {"intent": intent, "floor": floor, "scores": scores,
             "events": [(e["form"], e["kind"], round(e["w"], 3)) for e in events],
             "floors": [(f["value"], f["cancelled"]) for f in floors], "candidates": cands, "tokens": toks}
