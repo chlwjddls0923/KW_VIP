@@ -1,0 +1,68 @@
+{
+  "top3_ids": [
+    21,
+    2,
+    41
+  ],
+  "top3": [
+    {
+      "id": 21,
+      "q": "-0.40 0.00 -2.60 0.00 0.00 0.00",
+      "is_original": 0,
+      "settle_dev_rad": 0.0,
+      "arm_env_contacts": 0,
+      "arm_pixel_frac": 0.0654,
+      "valid": 1,
+      "grid_detected": 1095,
+      "grid_n": 1134,
+      "grid_rate": 0.9656,
+      "low_detected": 33,
+      "low_n": 72
+    },
+    {
+      "id": 2,
+      "q": "-0.80 0.00 -2.10 0.00 0.00 0.00",
+      "is_original": 0,
+      "settle_dev_rad": 0.0,
+      "arm_env_contacts": 0,
+      "arm_pixel_frac": 0.0986,
+      "valid": 1,
+      "grid_detected": 1095,
+      "grid_n": 1134,
+      "grid_rate": 0.9656,
+      "low_detected": 33,
+      "low_n": 72
+    },
+    {
+      "id": 41,
+      "q": "0.00 0.00 -2.60 0.00 0.00 0.00",
+      "is_original": 0,
+      "settle_dev_rad": 0.0,
+      "arm_env_contacts": 0,
+      "arm_pixel_frac": 0.1115,
+      "valid": 1,
+      "grid_detected": 1095,
+      "grid_n": 1134,
+      "grid_rate": 0.9656,
+      "low_detected": 33,
+      "low_n": 72
+    }
+  ],
+  "original": {
+    "id": 0,
+    "q": "0.00 0.00 -1.60 0.00 0.00 0.00",
+    "is_original": 1,
+    "settle_dev_rad": 0.0,
+    "arm_env_contacts": 0,
+    "arm_pixel_frac": 0.2413,
+    "valid": 1,
+    "grid_detected": 1095,
+    "grid_n": 1134,
+    "grid_rate": 0.9656,
+    "low_detected": 33,
+    "low_n": 72
+  },
+  "n_candidates": 100,
+  "n_valid": 99,
+  "seconds": 1606.1
+}

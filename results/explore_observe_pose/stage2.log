@@ -1,0 +1,6 @@
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+{'pose': 'original', 'q': '0.00 0.00 -1.60 0.00 0.00 0.00', 'n': 100, 'success': 97, 'failures': {'not_detected': 3}, 'low_target_n': 7, 'low_target_success': 4, 't_task_median_s': 9.88, 'ik_plan_fail': 0, 'wall_s': 36.6}
+{'pose': 'cand21', 'q': '-0.40 0.00 -2.60 0.00 0.00 0.00', 'n': 100, 'success': 97, 'failures': {'not_detected': 3}, 'low_target_n': 7, 'low_target_success': 4, 't_task_median_s': 9.88, 'ik_plan_fail': 0, 'wall_s': 35.8}
+{'pose': 'cand2', 'q': '-0.80 0.00 -2.10 0.00 0.00 0.00', 'n': 100, 'success': 97, 'failures': {'not_detected': 3}, 'low_target_n': 7, 'low_target_success': 4, 't_task_median_s': 9.88, 'ik_plan_fail': 0, 'wall_s': 35.7}
+{'pose': 'cand41', 'q': '0.00 0.00 -2.60 0.00 0.00 0.00', 'n': 100, 'success': 97, 'failures': {'not_detected': 3}, 'low_target_n': 7, 'low_target_success': 4, 't_task_median_s': 9.88, 'ik_plan_fail': 0, 'wall_s': 35.7}
