@@ -1,0 +1,11 @@
+{
+  "set": "official",
+  "n": 25,
+  "every_steps": 10,
+  "pen_tol_m": -0.001,
+  "same_as_v1": 25,
+  "trials_with_new_penetration": 0,
+  "trials_with_any_penetration": 0,
+  "new_pen_by_pair": {},
+  "seconds": 10.6
+}
