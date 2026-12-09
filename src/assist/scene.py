@@ -84,8 +84,10 @@ def _lookat_xyaxes(pos, target, up=(0.0, 0.0, 1.0)):
     return np.concatenate([x, y])
 
 
-def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD):
-    """원본을 읽어 수정 장면 XML과 숫자 PNG를 out_dir에 만든다. 반환: (xml 경로, 사용한 layout)."""
+def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+    """원본을 읽어 수정 장면 XML과 숫자 PNG를 out_dir에 만든다. 반환: (xml 경로, 사용한 layout).
+    arm_collision=True (v2 작업 9): base_link 아래 팔 geom 전체를 팔 그룹(contype 2, conaffinity 1)으로 두어
+    환경(1/1)과 충돌하게 한다. 팔끼리는 충돌하지 않는다(팀원 elevbot M4와 같은 방식)."""
     if layout is not None and shuffle_seed is not None:
         raise ValueError("layout과 shuffle_seed는 함께 줄 수 없다")
     if layout is None:
@@ -142,7 +144,14 @@ def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=B
     ET.SubElement(worldbody, "camera", name="overview", pos=" ".join(_fmt(v) for v in OVERVIEW_POS),
                   xyaxes=" ".join(_fmt(v) for v in xy), fovy=str(OVERVIEW_FOVY))
 
-    path = out_dir / "scene.xml"
+    # 6) (v2) 팔 전체 충돌
+    if arm_collision:
+        base = root.find(".//body[@name='base_link']")
+        for g in base.iter("geom"):
+            g.set("contype", "2")
+            g.set("conaffinity", "1")
+
+    path = out_dir / ("scene_v2.xml" if arm_collision else "scene.xml")
     ET.indent(tree, space="  ")
     tree.write(path, encoding="utf-8", xml_declaration=True)
     return path, layout
@@ -151,8 +160,9 @@ def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=B
 class Scene:
     """수정 장면 하나. reset으로 패널 위치·회전·조명을 바꾸고 팔을 관찰 자세로 둔다."""
 
-    def __init__(self, layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD):
-        self.xml_path, self.layout = build_scene(layout, shuffle_seed, radius, out_dir)
+    def __init__(self, layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+        self.xml_path, self.layout = build_scene(layout, shuffle_seed, radius, out_dir, arm_collision)
+        self.arm_collision = arm_collision
         self.radius = radius
         self.model = mujoco.MjModel.from_xml_path(str(self.xml_path))
         self.data = mujoco.MjData(self.model)

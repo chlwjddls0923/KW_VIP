@@ -47,8 +47,9 @@ class IK:
         mujoco.mj_jacSite(self.model, self.data, self._jacp, self._jacr, self.site)
         return self._jacp[:, self.dadr], self._jacr[:, self.dadr]
 
-    def solve(self, p_des, z_des, q_seed, max_nfev=200):
-        """반환: (q, 위치 오차[m], 방향 오차[도])."""
+    def solve(self, p_des, z_des, q_seed, max_nfev=200, tip=0.0):
+        """반환: (q, 위치 오차[m], 방향 오차[도]).
+        tip > 0 (v2): ee_site가 아니라 ee_site z축으로 tip만큼 앞의 점(손목 캡슐 끝)을 p_des에 맞춘다."""
         p_des = np.asarray(p_des, dtype=float)
         z_des = np.asarray(z_des, dtype=float)
         z_des = z_des / np.linalg.norm(z_des)
@@ -56,17 +57,18 @@ class IK:
 
         def residual(q):
             p, z = self.fk(q)
-            return np.concatenate([(p - p_des) * W_POS, W_DIR * (z - z_des), W_REG * (q - q_seed)])
+            return np.concatenate([(p + tip * z - p_des) * W_POS, W_DIR * (z - z_des), W_REG * (q - q_seed)])
 
         def jac(q):
             jp, jr = self._jac_site(q)
             z = self.data.site_xmat[self.site].reshape(3, 3)[:, 2]
             # dz/dq = ω × z = -[z]x · jacr
-            return np.vstack([jp * W_POS, W_DIR * (-_skew(z) @ jr), W_REG * np.eye(6)])
+            dz = -_skew(z) @ jr
+            return np.vstack([(jp + tip * dz) * W_POS, W_DIR * dz, W_REG * np.eye(6)])
 
         sol = least_squares(residual, q_seed, jac=jac, bounds=(self.lo, self.hi), max_nfev=max_nfev)
         q = sol.x
         p, z = self.fk(q)
-        pos_err = float(np.linalg.norm(p - p_des))
+        pos_err = float(np.linalg.norm(p + tip * z - p_des))
         dir_err = float(np.degrees(np.arccos(np.clip(z @ z_des, -1.0, 1.0))))
         return q, pos_err, dir_err

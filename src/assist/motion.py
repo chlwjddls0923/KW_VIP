@@ -23,6 +23,9 @@ RETREAT_SPEED = 0.06
 T_TO_OBSERVE = 2.0
 LINE_NFEV = 8
 IK_TOL = 0.001                # 접근·누름 IK 위치 오차 허용치 1 mm
+# v2 작업 8: 바깥 루프 적분 보상 (팀원 elevbot 방식, 상한은 같은 0.1 rad). ctrl = q_cmd + I, I += Ki·(q_cmd - q)·dt
+KI = 8.0                      # 이미 본 시드(추가 시험 40회)에서 2·4·8을 비교해 정함
+I_LIMIT = 0.1
 
 
 def quintic(s):
@@ -33,7 +36,7 @@ def quintic(s):
 class Controller:
     """시뮬레이션 진행과 ctrl 명령을 맡는다. q_cmd는 마지막으로 보낸 팔 목표다."""
 
-    def __init__(self, model, data, ik=None):
+    def __init__(self, model, data, ik=None, integral=False, tip_ik=False):
         self.model = model
         self.data = data
         self.ik = ik or IK(model)
@@ -41,17 +44,26 @@ class Controller:
         self.qadr = np.array([model.joint(j).qposadr[0] for j in ARM_JOINTS])
         self.n_sub = int(round(CONTROL_DT / model.opt.timestep))
         self.q_cmd = data.ctrl[self.act].copy()
+        self.integral = integral
+        self.tip = TOOL_TIP if tip_ik else 0.0     # v2: IK가 손목 캡슐 끝을 맞춘다
+        self.i_term = np.zeros(len(ARM_JOINTS))
         self.step_hooks = []      # mj_step마다 호출: f(model, data) (채점 신호 기록)
         self.tick_hooks = []      # 제어 주기마다 호출: f(model, data) (영상 프레임 등)
 
     def sync(self):
         """reset 뒤에 호출: 현재 ctrl을 마지막 목표로 삼는다."""
         self.q_cmd = self.data.ctrl[self.act].copy()
+        self.i_term[:] = 0.0
 
     def tick(self, q_target=None):
         """목표를 ctrl로 보내고 0.02초 진행한다."""
         if q_target is not None:
             self.q_cmd = np.asarray(q_target, dtype=float).copy()
+        if self.integral:
+            err = self.q_cmd - self.data.qpos[self.qadr]
+            self.i_term = np.clip(self.i_term + KI * err * CONTROL_DT, -I_LIMIT, I_LIMIT)
+            self.data.ctrl[self.act] = self.q_cmd + self.i_term
+        elif q_target is not None:
             self.data.ctrl[self.act] = self.q_cmd
         for _ in range(self.n_sub):
             mujoco.mj_step(self.model, self.data)
@@ -79,22 +91,27 @@ class Controller:
         n = max(1, int(np.ceil(np.linalg.norm(p_to - p_from) / speed / CONTROL_DT)))
         q = self.q_cmd.copy()
         for k in range(1, n + 1):
-            q, _, _ = self.ik.solve(p_from + (p_to - p_from) * k / n, z_des, q, max_nfev=LINE_NFEV)
+            q, _, _ = self.ik.solve(p_from + (p_to - p_from) * k / n, z_des, q, max_nfev=LINE_NFEV, tip=self.tip)
             self.tick(q)
 
     # ---- 누르기 ----
+    def _targets(self, c, n):
+        """접근점·누름점. v1(tip=0)은 ee_site 기준, v2는 캡슐 끝 기준(같은 위치를 기울기와 무관하게 맞춘다)."""
+        if self.tip:
+            return c + APPROACH_DIST * n, c - PRESS_DEPTH * n
+        return c + (APPROACH_DIST + TOOL_TIP) * n, c + (TOOL_TIP - PRESS_DEPTH) * n
+
     def plan_press(self, center, normal):
         """움직이기 전에 접근·누름 IK를 푼다. center = 라벨 중심, normal = 패널 법선(바깥)."""
         c = np.asarray(center, dtype=float)
         n = np.asarray(normal, dtype=float)
         n = n / np.linalg.norm(n)
         z_des = -n
-        p_app = c + (APPROACH_DIST + TOOL_TIP) * n
-        p_press = c + (TOOL_TIP - PRESS_DEPTH) * n
+        p_app, p_press = self._targets(c, n)
         t0 = time.perf_counter()
-        q_app, e_app, _ = self.ik.solve(p_app, z_des, Q_READY)
+        q_app, e_app, _ = self.ik.solve(p_app, z_des, Q_READY, tip=self.tip)
         t_ik_ms = (time.perf_counter() - t0) * 1000
-        q_press, e_press, tilt = self.ik.solve(p_press, z_des, q_app)
+        q_press, e_press, tilt = self.ik.solve(p_press, z_des, q_app, tip=self.tip)
         return {
             "ok": e_app <= IK_TOL and e_press <= IK_TOL,
             "q_app": q_app, "q_press": q_press, "p_app": p_app, "p_press": p_press, "z_des": z_des,
@@ -104,6 +121,29 @@ class Controller:
     def execute_press(self, plan, q_home):
         """계획대로 접근 → 직선 누름 → 유지 → 후퇴 → 대기 자세."""
         self.move_joint(plan["q_app"], T_TO_APPROACH)
+        self.hold(T_APPROACH_WAIT)
+        self.move_line(plan["p_app"], plan["p_press"], plan["z_des"], PRESS_SPEED)
+        self.hold(T_PRESS_HOLD)
+        self.move_line(plan["p_press"], plan["p_app"], plan["z_des"], RETREAT_SPEED)
+        self.move_joint(q_home, T_TO_OBSERVE)
+
+    # ---- v2: 접근까지와 누르기를 나눈다 (접근 자세에서 wrist로 확인한 뒤 누름) ----
+    def plan_from_current(self, center, normal):
+        """현재 명령 자세에서 시작해 접근·누름 IK를 다시 푼다(wrist로 보정한 중심)."""
+        c = np.asarray(center, dtype=float)
+        n = np.asarray(normal, dtype=float)
+        n = n / np.linalg.norm(n)
+        z_des = -n
+        p_app, p_press = self._targets(c, n)
+        q_app, e_app, _ = self.ik.solve(p_app, z_des, self.q_cmd, tip=self.tip)
+        q_press, e_press, tilt = self.ik.solve(p_press, z_des, q_app, tip=self.tip)
+        return {"ok": e_app <= IK_TOL and e_press <= IK_TOL, "q_app": q_app, "q_press": q_press,
+                "p_app": p_app, "p_press": p_press, "z_des": z_des, "err_app": e_app, "err_press": e_press,
+                "tilt_deg": tilt}
+
+    def press_from_approach(self, plan, p_now, q_home):
+        """현재 접근점 p_now에서 보정한 접근점으로 직선 이동 → 직선 누름 → 유지 → 후퇴 → 대기 자세."""
+        self.move_line(p_now, plan["p_app"], plan["z_des"], RETREAT_SPEED)
         self.hold(T_APPROACH_WAIT)
         self.move_line(plan["p_app"], plan["p_press"], plan["z_des"], PRESS_SPEED)
         self.hold(T_PRESS_HOLD)

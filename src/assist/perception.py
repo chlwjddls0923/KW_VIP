@@ -189,3 +189,143 @@ def save_debug(frame, debug, path):
         img.paste(tile, (x, 8))
         draw.text((x, PATCH * 4 + 12), f"{r['floor']}", fill=(255, 255, 0))
     img.save(path)
+
+
+# ======================= v2 (팀원 elevbot에서 가져온 보완) =======================
+# 5) RANSAC 평면: 라벨 후보 점 전체에서 평면을 찾고, 평면에서 벗어난 후보(패널 밖 가짜 후보)를 버린다.
+# 6) 헝가리안 1:1 할당: 한 숫자가 두 라벨에 동시에 붙지 않게 하고, 여유는 다른 라벨이 가져가지 않은 숫자와 비교한다.
+RANSAC_ITERS = 200
+RANSAC_TOL = 0.004            # 평면에서 4 mm
+RANSAC_MIN_FRAC = 0.5         # 라벨 점의 절반 이상이 평면 위에 있어야 그 라벨을 쓴다
+
+
+def _fit_plane_ransac(labels, cam_xpos, seed=0):
+    """라벨마다 점을 고르게 뽑아 RANSAC → 인라이어로 SVD 정제. 반환: (normal, 평면 위 한 점) 또는 None."""
+    rng = np.random.default_rng(seed)
+    pts = [lb["pts"] for lb in labels]
+    allp = np.concatenate(pts)
+    if len(labels) == 1:                           # 라벨 하나면 그 점들로만 맞춘다(wrist 근접 영상)
+        sample = allp
+    else:
+        sample = np.concatenate([p[rng.choice(len(p), min(len(p), 200), replace=False)] for p in pts])
+    best, best_n = None, -1
+    for _ in range(RANSAC_ITERS):
+        tri = sample[rng.choice(len(sample), 3, replace=False)]
+        nrm = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+        ln = np.linalg.norm(nrm)
+        if ln < 1e-9:
+            continue
+        nrm /= ln
+        k = int(np.sum(np.abs((sample - tri[0]) @ nrm) <= RANSAC_TOL))
+        if k > best_n:
+            best_n, best = k, (nrm, tri[0])
+    if best is None:
+        return None
+    nrm, p0 = best
+    inl = allp[np.abs((allp - p0) @ nrm) <= RANSAC_TOL]
+    mean = inl.mean(axis=0)
+    nrm = np.linalg.svd(inl - mean, full_matrices=False)[2][-1]
+    if nrm @ (cam_xpos - mean) < 0:
+        nrm = -nrm
+    return nrm, mean
+
+
+def _label_candidates(frame):
+    """v1의 1~3단계(파란 성분 → 안쪽 라벨 픽셀)를 그대로 쓴다."""
+    h, s, v = rgb_to_hsv(frame.rgb)
+    blue = (h > BLUE_H[0]) & (h < BLUE_H[1]) & (s > BLUE_S) & (v > BLUE_V)
+    grown = ndimage.binary_dilation(blue, iterations=2)
+    comp, ncomp = ndimage.label(grown)
+    sizes = ndimage.sum_labels(np.ones_like(comp), comp, index=np.arange(1, ncomp + 1))
+    labels = []
+    for k in range(1, ncomp + 1):
+        if sizes[k - 1] < MIN_BLUE_PX:
+            continue
+        sl = ndimage.find_objects((comp == k).astype(np.int32))[0]
+        region = ndimage.binary_fill_holes(comp[sl] == k)
+        inner = ndimage.binary_erosion(region, iterations=2)
+        cand = inner & ~blue[sl] & (s[sl] < LABEL_S)
+        lab, nlab = ndimage.label(cand)
+        if nlab == 0:
+            continue
+        lsz = ndimage.sum_labels(np.ones_like(lab), lab, index=np.arange(1, nlab + 1))
+        big = int(np.argmax(lsz)) + 1
+        if lsz[big - 1] < MIN_LABEL_PX:
+            continue
+        vv, uu = np.nonzero(lab == big)
+        labels.append({"u": uu + sl[1].start, "v": vv + sl[0].start})
+    for lb in labels:
+        lb["pts"] = frame.backproject(lb["u"], lb["v"], frame.depth[lb["v"], lb["u"]])
+    return labels
+
+
+def detect_v2(frame, templates, debug=None):
+    """v2 검출. 반환 형식은 detect와 같다: [{floor, score, margin, center, normal}]."""
+    from scipy.optimize import linear_sum_assignment
+
+    labels = _label_candidates(frame)
+    if debug is not None:
+        debug.update(labels=labels, results=[], rejected_offplane=0)
+    if not labels:
+        return []
+    fit = _fit_plane_ransac(labels, frame.cam_xpos)
+    if fit is None:
+        return []
+    normal, p0 = fit
+    kept = []
+    for lb in labels:
+        on = np.abs((lb["pts"] - p0) @ normal) <= RANSAC_TOL
+        if on.mean() >= RANSAC_MIN_FRAC:
+            lb["pts"] = lb["pts"][on]
+            kept.append(lb)
+        elif debug is not None:
+            debug["rejected_offplane"] += 1
+    if not kept:
+        return []
+    e1, e2 = plane_axes(normal)
+    gray = frame.rgb.astype(np.float64).mean(axis=-1)
+    floors = list(templates)
+    S = np.full((len(kept), len(floors)), -1.0)
+    for i, lb in enumerate(kept):
+        p = lb["pts"]
+        a, b = p @ e1, p @ e2
+        a_lo, a_hi = np.percentile(a, [2, 98])
+        b_lo, b_hi = np.percentile(b, [2, 98])
+        half = ((a_hi - a_lo) + (b_hi - b_lo)) / 2 / 2
+        lb["center"] = e1 * (a_lo + a_hi) / 2 + e2 * (b_lo + b_hi) / 2 + normal * np.median(p @ normal)
+        lb["patch"] = sample_patch(frame, gray, lb["center"], normal, half)
+        for j, n in enumerate(floors):
+            S[i, j] = zncc_shift(lb["patch"], templates[n])
+    rows, cols = linear_sum_assignment(-S)
+    assigned = dict(zip(rows.tolist(), cols.tolist()))
+    results = []
+    for i, j in assigned.items():
+        others_taken = {c for r, c in assigned.items() if r != i and S[r, c] >= ACCEPT_SCORE}
+        comp = [S[i, k] for k in range(len(floors)) if k != j and k not in others_taken]
+        margin = S[i, j] - max(comp) if comp else S[i, j]
+        ok = S[i, j] >= ACCEPT_SCORE and margin >= ACCEPT_MARGIN
+        if debug is not None:
+            debug["results"].append({"u": kept[i]["u"], "v": kept[i]["v"], "floor": floors[j], "score": S[i, j],
+                                     "margin": margin, "accepted": ok, "patch": kept[i]["patch"],
+                                     "center": kept[i]["center"]})
+        if ok:
+            results.append({"floor": int(floors[j]), "score": float(S[i, j]), "margin": float(margin),
+                            "center": kept[i]["center"], "normal": normal.copy()})
+    return sorted(results, key=lambda r: r["floor"])
+
+
+def blue_blobs(frame, normal, p0, max_off=0.03):
+    """파란 성분마다 중심 3D 점(라벨을 못 읽어도 버튼이 있다는 증거). 패널 평면에서 3 cm 안인 것만."""
+    h, s, v = rgb_to_hsv(frame.rgb)
+    blue = (h > BLUE_H[0]) & (h < BLUE_H[1]) & (s > BLUE_S) & (v > BLUE_V)
+    comp, ncomp = ndimage.label(blue)
+    out = []
+    for k in range(1, ncomp + 1):
+        vv, uu = np.nonzero(comp == k)
+        if len(vv) < MIN_BLUE_PX:
+            continue
+        pts = frame.backproject(uu, vv, frame.depth[vv, uu])
+        c = np.median(pts, axis=0)
+        if abs((c - p0) @ normal) <= max_off:
+            out.append(c)
+    return out

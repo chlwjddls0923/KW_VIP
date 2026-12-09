@@ -136,8 +136,8 @@ CSV_COLUMNS = ("trial_id", "set", "seed", "text", "expected_action", "expected_f
 class SceneCache:
     """숫자 배치가 같은 시행끼리 장면을 재사용한다. 장면을 바꿀 때 이전 렌더러를 닫는다."""
 
-    def __init__(self, mode="full", say=lambda m: None):
-        self.mode, self.say = mode, say
+    def __init__(self, mode="full", say=lambda m: None, version="v1"):
+        self.mode, self.say, self.version = mode, say, version
         self.key = None
         self.scene = None
         self.assistant = None
@@ -146,12 +146,19 @@ class SceneCache:
         from .scene import Scene
         if trial.layout_str != self.key:
             self.close()
-            self.scene = Scene(layout=trial.layout)
-            self.assistant = Assistant(self.scene, mode=self.mode, say=self.say)
+            if self.version == "v2":
+                from .pipeline_v2 import AssistantV2
+                self.scene = Scene(layout=trial.layout, arm_collision=True)
+                self.assistant = AssistantV2(self.scene, mode=self.mode, say=self.say)
+            else:
+                self.scene = Scene(layout=trial.layout)
+                self.assistant = Assistant(self.scene, mode=self.mode, say=self.say)
             self.key = trial.layout_str
         return self.scene, self.assistant
 
     def close(self):
+        if self.assistant is not None and hasattr(self.assistant, "close"):
+            self.assistant.close()
         if self.scene is not None:
             self.scene.close()
         self.scene = self.assistant = self.key = None
