@@ -3,8 +3,10 @@
 판단·동작 코드(pipeline·perception·nlu)는 고치지 않는다. Assistant의 say 콜백, 제어 주기 콜백(tick_hooks),
 그리고 녹화하는 동안만 pipeline 모듈의 detect·parse를 감싸 판단 결과를 화면에 옮긴다.
 렌더링은 물리 상태를 바꾸지 않으므로 같은 시드·조건이면 평가 시행과 같은 결과가 나온다.
-글자는 영문이다(한글 글꼴 파일이 프로젝트 폴더 밖에 있어 쓰지 않는다).
+글자: 한글 글꼴(시스템 글꼴을 읽기만 함)이 있으면 명령 원문과 로봇 안내를 한글로 넣고(v2 작업 10),
+없으면 이전처럼 영문 풀이를 쓴다. v2(AssistantV2)를 녹화하면 wrist 카메라 작은 화면을 overview 왼쪽 아래에 붙인다.
 """
+import os
 import re
 
 import imageio.v2 as imageio
@@ -46,6 +48,23 @@ MSG_EN = [
 ]
 
 
+KO_FONTS = ["/System/Library/Fonts/AppleSDGothicNeo.ttc",                  # macOS
+            "C:/Windows/Fonts/malgun.ttf",                                   # Windows
+            "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",               # Linux (Nanum)
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"]        # Linux (Noto CJK)
+WRIST_INSET = (240, 180)
+
+
+def korean_font(size):
+    for path in KO_FONTS:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    return None
+
+
 def _translate(text, table, default):
     for pat, out in table:
         m = re.match(pat, text)
@@ -67,15 +86,19 @@ class Recorder:
         self.header = header
         self.note = note
         self.r = mujoco.Renderer(self.sc.model, height=VH, width=VW)
-        self.font = ImageFont.load_default(size=17)
-        self.font_small = ImageFont.load_default(size=14)
+        ko = korean_font(17)
+        self.ko = ko is not None
+        self.font = ko or ImageFont.load_default(size=17)
+        self.font_small = korean_font(14) or ImageFont.load_default(size=14)
         self.frames = []
         self.state = {"text": "", "parse": "", "action": "", "msg": "", "dets": [], "t0": 0.0, "target": None}
         self._tick = 0
 
     # ---- 판단 결과를 화면으로 옮기는 감싸기 ----
     def _wrap(self):
+        from . import pipeline_v2 as P2
         orig_parse, orig_detect, orig_say = P.nlu.parse, P.detect, self.a.say
+        orig_detect2 = P2.detect_v2
         st = self.state
 
         def parse(text):
@@ -89,15 +112,22 @@ class Recorder:
             st["dets"] = res
             return res
 
+        def detect2(frame, templates, debug=None):
+            res = orig_detect2(frame, templates, debug)
+            if frame.depth.shape == (960, 1280):           # head 영상일 때만 표시(wrist는 따로 그림)
+                st["dets"] = res
+            return res
+
         def say(msg):
-            st["msg"] = _translate(msg, MSG_EN, msg)
+            st["msg"] = msg if self.ko else _translate(msg, MSG_EN, msg)
             orig_say(msg)
 
-        P.nlu.parse, P.detect, self.a.say = parse, detect, say
-        return orig_parse, orig_detect, orig_say
+        P.nlu.parse, P.detect, self.a.say, P2.detect_v2 = parse, detect, say, detect2
+        return orig_parse, orig_detect, orig_say, orig_detect2
 
     def _unwrap(self, saved):
-        P.nlu.parse, P.detect, self.a.say = saved
+        from . import pipeline_v2 as P2
+        P.nlu.parse, P.detect, self.a.say, P2.detect_v2 = saved
 
     # ---- 프레임 ----
     def _head_overlay(self, img):
@@ -147,6 +177,11 @@ class Recorder:
         self.r.update_scene(d, camera="overview")
         left = Image.fromarray(self.r.render().copy())
         ImageDraw.Draw(left).text((8, 6), "overview", fill=(255, 255, 255), font=self.font_small)
+        if hasattr(self.a, "wrist_renderer"):              # v2: wrist 카메라 작은 화면
+            self.r.update_scene(d, camera="wrist_rgb")
+            w = Image.fromarray(self.r.render().copy()).resize(WRIST_INSET)
+            ImageDraw.Draw(w).text((6, 4), "wrist_rgb", fill=(255, 255, 255), font=self.font_small)
+            left.paste(w, (6, VH - WRIST_INSET[1] - 6))
         self.r.update_scene(d, camera="head_rgb")
         right = Image.fromarray(self.r.render().copy())
         self._head_overlay(right)
@@ -156,16 +191,25 @@ class Recorder:
         st = self.state
         slides = self.sc.slides()
         n = st["target"]
-        if n in slides:
-            disp = f"Target floor {n} button displacement: {slides[n] * 1000:5.1f} mm   (success >= 10 mm)"
+        if self.ko:
+            disp = (f"목표 {n}층 버튼 변위: {slides[n] * 1000:5.1f} mm   (성공 기준 10 mm 이상)" if n in slides
+                    else f"목표 버튼 없음   |   모든 버튼 중 최대 변위: {max(slides.values()) * 1000:.1f} mm")
+            lines = [self.header,
+                     f"명령: {st['text']}" + (f"   ({st['text_en']})" if not st['text_en'].startswith('(') else ""),
+                     f"판단: 해석 {st['parse'] or '-'}   |   로봇: {st['msg'] or '-'}",
+                     disp,
+                     f"경과(시뮬레이션 시간): {d.time - st['t0']:5.2f} s" + (f"   |   {self.note}" if self.note else "")]
         else:
-            disp = "Target button displacement: -   max of all buttons: " \
-                   f"{max(slides.values()) * 1000:.1f} mm"
-        lines = [self.header,
-                 f"Command: {st['text_en']}",
-                 f"Decision: parse {st['parse'] or '-'}   |   robot: {st['msg'] or '-'}",
-                 disp,
-                 f"Elapsed (simulation time): {d.time - st['t0']:5.2f} s" + (f"   |   {self.note}" if self.note else "")]
+            if n in slides:
+                disp = f"Target floor {n} button displacement: {slides[n] * 1000:5.1f} mm   (success >= 10 mm)"
+            else:
+                disp = "Target button displacement: -   max of all buttons: " \
+                       f"{max(slides.values()) * 1000:.1f} mm"
+            lines = [self.header,
+                     f"Command: {st['text_en']}",
+                     f"Decision: parse {st['parse'] or '-'}   |   robot: {st['msg'] or '-'}",
+                     disp,
+                     f"Elapsed (simulation time): {d.time - st['t0']:5.2f} s" + (f"   |   {self.note}" if self.note else "")]
         draw = ImageDraw.Draw(canvas)
         for i, line in enumerate(lines):
             draw.text((12, VH + 8 + i * 28), line, fill=(235, 235, 235), font=self.font)

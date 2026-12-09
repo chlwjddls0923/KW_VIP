@@ -69,3 +69,9 @@
 - `stress_perception.json`: 작업 5·6 개발 시험
 - `dev_seen_seeds/`, `dev_seen_seeds_v1/`: 이미 본 시드 225회 개발 확인(v2 225/225, v1 224/225)
 - `eval_v1/`, `eval_v2/`: 사전 등록 평가 결과(trials.csv, summary.json)
+
+## 6. 영상 (작업 10)
+
+- `src/assist/record.py`: 한글 글꼴이 있으면(맥 AppleSDGothicNeo, 윈도 맑은 고딕, 리눅스 Nanum·Noto CJK 순서로 찾아 읽기만 함) 명령 원문과 로봇 안내를 한글로 넣는다. 없으면 이전 영문 풀이를 쓴다. v2를 녹화하면 wrist 카메라 작은 화면이 붙는다.
+- `scripts/demo.py --v2`: v2 파이프라인으로 실행.
+- `video/SV024_v2_success.mp4`: v1이 놓친 SV024 조건(시드 4024)에서 v2가 5층을 찾아 16.2 mm 누름. `video/C04_v2.mp4`: '3층 누르지 마' → 움직이지 않음.
