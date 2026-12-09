@@ -10,6 +10,7 @@ import time
 import numpy as np
 
 from . import nlu
+from .reasons import explain, message_ko
 from .camera import capture
 from .motion import Controller
 from .perception import detect, make_templates
@@ -64,7 +65,7 @@ class Assistant:
         out = rec
         out.update(text=text, mode=self.mode, messages=[], action=None, floor=None, parsed_intent=None,
                    parsed_floor=None, seen_floors=[], plan_ok=None, tilt_deg=None, t_parse_ms=None,
-                   t_perception_ms=None, t_ik_ms=None, t_task=None, detections=[])
+                   t_perception_ms=None, t_ik_ms=None, t_task=None, detections=[], reason=None)
 
         # 1) 명령 해석
         t = time.perf_counter()
@@ -74,8 +75,8 @@ class Assistant:
         out["parsed"] = {k: parsed[k] for k in ("scores", "events", "candidates")}
         if parsed["intent"] != "PRESS":
             out["action"] = parsed["intent"]
-            msg = {"WAIT": "대기합니다", "CLARIFY": "몇 층 버튼을 누를까요?", "REJECT": "지원하지 않는 명령입니다"}
-            return self._finish_still(out, msg[parsed["intent"]])
+            out["reason"] = explain(parsed, parsed["intent"])
+            return self._finish_still(out, message_ko(out["reason"]))
 
         # 2) 촬영과 인식 (기준선은 건너뛰고 고정 좌표 사용)
         if self.mode == "baseline_fixed":
@@ -95,7 +96,8 @@ class Assistant:
         g = nlu.ground(parsed, out["seen_floors"])
         out["action"], out["floor"] = g["action"], g["floor"]
         if g["action"] != "PRESS":
-            return self._finish_still(out, f"{g['floor']}층 버튼이 보이지 않아 수행할 수 없습니다")
+            out["reason"] = explain(parsed, g["action"], g["floor"], stage="ground")
+            return self._finish_still(out, message_ko(out["reason"], g["floor"]))
         n = g["floor"]
         center, normal = targets[n]
 
@@ -105,7 +107,9 @@ class Assistant:
         out["ik_err_mm"] = (plan["err_app"] * 1000, plan["err_press"] * 1000)
         if not plan["ok"]:
             out["action"] = "REJECT"
-            return self._finish_still(out, f"{n}층 버튼에 팔이 닿지 않아 수행할 수 없습니다")
+            out["reason"] = "unreachable"
+            return self._finish_still(out, message_ko("unreachable", n))
+        out["reason"] = "ok"
 
         # 5) 누르기 → 결과 → 대기 자세
         msg = f"{n}층 버튼을 누릅니다"
