@@ -1,0 +1,4118 @@
+{
+ "description": "v2 평가 조건. 실행 전에 커밋한다. v1 코드와 v2 코드를 같은 시행에 한 번씩 돌린다.",
+ "success_criteria": {
+  "success_slide_m": 0.01,
+  "other_limit_m": 0.01,
+  "still_slide_m": 0.001,
+  "still_joint_rad": 0.02,
+  "time_limit_s": 30.0,
+  "judge": "assist.protocol.judge (v1과 같음)"
+ },
+ "extra_metrics": {
+  "lateral_contact_mm": "목표 slide가 처음 0.5 mm를 넘는 순간 손목 캡슐 끝(ee_site + 12 mm)과 정답 라벨 중심의 법선에 수직인 거리. 채점 전용(정답 사용)",
+  "arm_contact": "손목 캡슐을 뺀 팔 geom과 환경(휠체어·패널·버튼·탁자·큐브·바닥) 거리 < 0.5 mm가 있었던 시행 수 (20 ms마다 mj_geomDistance). v1은 충돌이 꺼져 있어 관통으로도 나타날 수 있다",
+  "time": "t_task_s (시뮬레이션 시간), t_wrist_ms"
+ },
+ "versions": {
+  "v1": "main과 같은 파이프라인(Assistant, detect, 적분 보상 없음, 팔 충돌 손목 캡슐·손가락 패드만)",
+  "v2": "AssistantV2 (detect_v2, 패널 격자 + wrist 확인, 경로 충돌 검사, 적분 보상, 팔 전체 충돌)"
+ },
+ "trials": [
+  {
+   "trial_id": "WB001",
+   "set": "v2_basic",
+   "seed": 10001,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.012888,
+    0.007768,
+    -0.009691
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB002",
+   "set": "v2_basic",
+   "seed": 10002,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.008111,
+    -0.014999,
+    0.002965
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB003",
+   "set": "v2_basic",
+   "seed": 10003,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.01129,
+    0.014287,
+    0.029884
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB004",
+   "set": "v2_basic",
+   "seed": 10004,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.020364,
+    -0.011879,
+    -0.002426
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB005",
+   "set": "v2_basic",
+   "seed": 10005,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.017323,
+    -0.0103,
+    0.028555
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB006",
+   "set": "v2_basic",
+   "seed": 10006,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.021625,
+    0.012978,
+    -0.005231
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB007",
+   "set": "v2_basic",
+   "seed": 10007,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.019398,
+    -0.02688,
+    -0.00682
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB008",
+   "set": "v2_basic",
+   "seed": 10008,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.004584,
+    -0.002889,
+    0.008136
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB009",
+   "set": "v2_basic",
+   "seed": 10009,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.00134,
+    0.003671,
+    0.006224
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB010",
+   "set": "v2_basic",
+   "seed": 10010,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.022448,
+    -0.027514,
+    0.013564
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB011",
+   "set": "v2_basic",
+   "seed": 10011,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -4.9e-05,
+    0.022,
+    -0.01178
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB012",
+   "set": "v2_basic",
+   "seed": 10012,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.024502,
+    -0.018025,
+    0.021086
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB013",
+   "set": "v2_basic",
+   "seed": 10013,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.003376,
+    0.004077,
+    0.009889
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB014",
+   "set": "v2_basic",
+   "seed": 10014,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.022476,
+    0.02215,
+    -0.008669
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB015",
+   "set": "v2_basic",
+   "seed": 10015,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.001007,
+    -0.011485,
+    -0.016948
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB016",
+   "set": "v2_basic",
+   "seed": 10016,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.023296,
+    -0.006334,
+    -0.015625
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB017",
+   "set": "v2_basic",
+   "seed": 10017,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.006017,
+    -0.013365,
+    0.007263
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB018",
+   "set": "v2_basic",
+   "seed": 10018,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.003528,
+    -0.011144,
+    -0.007193
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB019",
+   "set": "v2_basic",
+   "seed": 10019,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.010241,
+    0.001577,
+    -0.015252
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB020",
+   "set": "v2_basic",
+   "seed": 10020,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.023691,
+    0.028538,
+    -0.006822
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB021",
+   "set": "v2_basic",
+   "seed": 10021,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.020118,
+    -0.013195,
+    0.020126
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB022",
+   "set": "v2_basic",
+   "seed": 10022,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.013034,
+    0.014284,
+    0.015364
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB023",
+   "set": "v2_basic",
+   "seed": 10023,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.009568,
+    0.014105,
+    0.015174
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB024",
+   "set": "v2_basic",
+   "seed": 10024,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.028531,
+    0.004439,
+    0.00903
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB025",
+   "set": "v2_basic",
+   "seed": 10025,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.007223,
+    0.02916,
+    0.017753
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB026",
+   "set": "v2_basic",
+   "seed": 10026,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.025251,
+    -0.026307,
+    0.021504
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB027",
+   "set": "v2_basic",
+   "seed": 10027,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.013804,
+    -0.027429,
+    0.021541
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB028",
+   "set": "v2_basic",
+   "seed": 10028,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.015053,
+    0.018674,
+    -0.019294
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB029",
+   "set": "v2_basic",
+   "seed": 10029,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.0269,
+    0.028735,
+    -0.016066
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB030",
+   "set": "v2_basic",
+   "seed": 10030,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.014141,
+    -0.011894,
+    0.020807
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB031",
+   "set": "v2_basic",
+   "seed": 10031,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.029633,
+    -0.003593,
+    0.022658
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB032",
+   "set": "v2_basic",
+   "seed": 10032,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.028503,
+    -0.027864,
+    -0.004332
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB033",
+   "set": "v2_basic",
+   "seed": 10033,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.023038,
+    0.012467,
+    0.003629
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB034",
+   "set": "v2_basic",
+   "seed": 10034,
+   "text": "4층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.004296,
+    0.000492,
+    0.005403
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB035",
+   "set": "v2_basic",
+   "seed": 10035,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.028166,
+    -0.00164,
+    -0.00186
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB036",
+   "set": "v2_basic",
+   "seed": 10036,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.025021,
+    -0.000579,
+    -0.008475
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB037",
+   "set": "v2_basic",
+   "seed": 10037,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.000272,
+    -0.023145,
+    0.020208
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB038",
+   "set": "v2_basic",
+   "seed": 10038,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.022117,
+    0.015215,
+    0.008339
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB039",
+   "set": "v2_basic",
+   "seed": 10039,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.028207,
+    -0.021867,
+    -0.007938
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB040",
+   "set": "v2_basic",
+   "seed": 10040,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.00862,
+    0.02743,
+    -0.024251
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB041",
+   "set": "v2_basic",
+   "seed": 10041,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.005887,
+    -0.024335,
+    -0.009917
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB042",
+   "set": "v2_basic",
+   "seed": 10042,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.009866,
+    -0.001182,
+    0.024015
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB043",
+   "set": "v2_basic",
+   "seed": 10043,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.016796,
+    0.003627,
+    -0.026121
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB044",
+   "set": "v2_basic",
+   "seed": 10044,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.006537,
+    0.010979,
+    -0.01812
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB045",
+   "set": "v2_basic",
+   "seed": 10045,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.011475,
+    0.026225,
+    0.020514
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB046",
+   "set": "v2_basic",
+   "seed": 10046,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.000341,
+    -0.026488,
+    0.029765
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB047",
+   "set": "v2_basic",
+   "seed": 10047,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.00603,
+    -0.026174,
+    -0.016258
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB048",
+   "set": "v2_basic",
+   "seed": 10048,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.00396,
+    -0.028916,
+    -0.002989
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB049",
+   "set": "v2_basic",
+   "seed": 10049,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.002408,
+    0.006723,
+    0.020907
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WB050",
+   "set": "v2_basic",
+   "seed": 10050,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.011634,
+    -0.005264,
+    0.001934
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "WV001",
+   "set": "v2_variation",
+   "seed": 10101,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.074416,
+    -0.024543,
+    -0.058072
+   ],
+   "yaw_deg": -6.275868,
+   "light": 1.123094,
+   "layout": "143562"
+  },
+  {
+   "trial_id": "WV002",
+   "set": "v2_variation",
+   "seed": 10102,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.008203,
+    0.010669,
+    -0.03117
+   ],
+   "yaw_deg": -5.358629,
+   "light": 1.12099,
+   "layout": "132654"
+  },
+  {
+   "trial_id": "WV003",
+   "set": "v2_variation",
+   "seed": 10103,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.006099,
+    -0.018389,
+    0.095079
+   ],
+   "yaw_deg": 2.460694,
+   "light": 0.834074,
+   "layout": "246513"
+  },
+  {
+   "trial_id": "WV004",
+   "set": "v2_variation",
+   "seed": 10104,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.068151,
+    0.045559,
+    0.023686
+   ],
+   "yaw_deg": -8.262831,
+   "light": 0.763432,
+   "layout": "362541"
+  },
+  {
+   "trial_id": "WV005",
+   "set": "v2_variation",
+   "seed": 10105,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.081726,
+    0.008209,
+    0.006921
+   ],
+   "yaw_deg": 2.190325,
+   "light": 0.772746,
+   "layout": "351246"
+  },
+  {
+   "trial_id": "WV006",
+   "set": "v2_variation",
+   "seed": 10106,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.013161,
+    0.007362,
+    0.061481
+   ],
+   "yaw_deg": 8.012404,
+   "light": 0.982136,
+   "layout": "423165"
+  },
+  {
+   "trial_id": "WV007",
+   "set": "v2_variation",
+   "seed": 10107,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.031653,
+    0.015599,
+    -0.095108
+   ],
+   "yaw_deg": 2.192727,
+   "light": 1.123606,
+   "layout": "142635"
+  },
+  {
+   "trial_id": "WV008",
+   "set": "v2_variation",
+   "seed": 10108,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.056032,
+    -0.043955,
+    0.0224
+   ],
+   "yaw_deg": -9.686617,
+   "light": 1.075452,
+   "layout": "241365"
+  },
+  {
+   "trial_id": "WV009",
+   "set": "v2_variation",
+   "seed": 10109,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.038309,
+    -0.008308,
+    0.061693
+   ],
+   "yaw_deg": -2.624008,
+   "light": 0.804862,
+   "layout": "436521"
+  },
+  {
+   "trial_id": "WV010",
+   "set": "v2_variation",
+   "seed": 10110,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.066146,
+    0.031092,
+    -0.060743
+   ],
+   "yaw_deg": -4.992086,
+   "light": 1.149927,
+   "layout": "245163"
+  },
+  {
+   "trial_id": "WV011",
+   "set": "v2_variation",
+   "seed": 10111,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.003475,
+    0.044436,
+    0.00229
+   ],
+   "yaw_deg": -5.459324,
+   "light": 0.700707,
+   "layout": "641532"
+  },
+  {
+   "trial_id": "WV012",
+   "set": "v2_variation",
+   "seed": 10112,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.048123,
+    -0.016013,
+    -0.020293
+   ],
+   "yaw_deg": 2.596258,
+   "light": 0.950453,
+   "layout": "541326"
+  },
+  {
+   "trial_id": "WV013",
+   "set": "v2_variation",
+   "seed": 10113,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.015585,
+    -0.043816,
+    -0.029362
+   ],
+   "yaw_deg": 5.138635,
+   "light": 0.747912,
+   "layout": "356142"
+  },
+  {
+   "trial_id": "WV014",
+   "set": "v2_variation",
+   "seed": 10114,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.054177,
+    -0.020702,
+    -0.035809
+   ],
+   "yaw_deg": -2.500109,
+   "light": 1.005539,
+   "layout": "125346"
+  },
+  {
+   "trial_id": "WV015",
+   "set": "v2_variation",
+   "seed": 10115,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.005089,
+    0.037852,
+    0.035881
+   ],
+   "yaw_deg": 7.377236,
+   "light": 0.889021,
+   "layout": "351642"
+  },
+  {
+   "trial_id": "WV016",
+   "set": "v2_variation",
+   "seed": 10116,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.027889,
+    -0.006308,
+    0.00971
+   ],
+   "yaw_deg": 8.762005,
+   "light": 0.775588,
+   "layout": "356124"
+  },
+  {
+   "trial_id": "WV017",
+   "set": "v2_variation",
+   "seed": 10117,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.059441,
+    -0.024149,
+    -0.040597
+   ],
+   "yaw_deg": 8.731364,
+   "light": 1.073247,
+   "layout": "361245"
+  },
+  {
+   "trial_id": "WV018",
+   "set": "v2_variation",
+   "seed": 10118,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.018391,
+    0.02965,
+    0.097684
+   ],
+   "yaw_deg": 2.308019,
+   "light": 1.107588,
+   "layout": "432516"
+  },
+  {
+   "trial_id": "WV019",
+   "set": "v2_variation",
+   "seed": 10119,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.028055,
+    0.00298,
+    0.011034
+   ],
+   "yaw_deg": 2.649103,
+   "light": 0.713762,
+   "layout": "634521"
+  },
+  {
+   "trial_id": "WV020",
+   "set": "v2_variation",
+   "seed": 10120,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.027739,
+    -0.046741,
+    -0.005564
+   ],
+   "yaw_deg": 1.232084,
+   "light": 0.981381,
+   "layout": "241635"
+  },
+  {
+   "trial_id": "WV021",
+   "set": "v2_variation",
+   "seed": 10121,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.046023,
+    0.049036,
+    0.006958
+   ],
+   "yaw_deg": 2.556382,
+   "light": 1.125105,
+   "layout": "162453"
+  },
+  {
+   "trial_id": "WV022",
+   "set": "v2_variation",
+   "seed": 10122,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.073472,
+    0.008194,
+    -0.06129
+   ],
+   "yaw_deg": 9.059903,
+   "light": 0.867418,
+   "layout": "365124"
+  },
+  {
+   "trial_id": "WV023",
+   "set": "v2_variation",
+   "seed": 10123,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.032373,
+    -0.044257,
+    -0.083773
+   ],
+   "yaw_deg": -7.917237,
+   "light": 0.66471,
+   "layout": "562431"
+  },
+  {
+   "trial_id": "WV024",
+   "set": "v2_variation",
+   "seed": 10124,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.059106,
+    0.00241,
+    -0.038149
+   ],
+   "yaw_deg": 8.451803,
+   "light": 0.726549,
+   "layout": "541362"
+  },
+  {
+   "trial_id": "WV025",
+   "set": "v2_variation",
+   "seed": 10125,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.099953,
+    -0.022674,
+    -0.025602
+   ],
+   "yaw_deg": 4.722297,
+   "light": 1.125628,
+   "layout": "246351"
+  },
+  {
+   "trial_id": "WV026",
+   "set": "v2_variation",
+   "seed": 10126,
+   "text": "6층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.047758,
+    0.037745,
+    -0.005249
+   ],
+   "yaw_deg": 9.225863,
+   "light": 1.027628,
+   "layout": "514623"
+  },
+  {
+   "trial_id": "WV027",
+   "set": "v2_variation",
+   "seed": 10127,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.015244,
+    -0.022122,
+    0.074549
+   ],
+   "yaw_deg": 9.944752,
+   "light": 0.790397,
+   "layout": "415326"
+  },
+  {
+   "trial_id": "WV028",
+   "set": "v2_variation",
+   "seed": 10128,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.038341,
+    0.045864,
+    -0.065488
+   ],
+   "yaw_deg": 3.293675,
+   "light": 1.137873,
+   "layout": "132654"
+  },
+  {
+   "trial_id": "WV029",
+   "set": "v2_variation",
+   "seed": 10129,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.023674,
+    -0.027002,
+    -0.095831
+   ],
+   "yaw_deg": -1.448458,
+   "light": 1.149523,
+   "layout": "425316"
+  },
+  {
+   "trial_id": "WV030",
+   "set": "v2_variation",
+   "seed": 10130,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.022224,
+    -0.02363,
+    0.05038
+   ],
+   "yaw_deg": -8.850811,
+   "light": 0.773824,
+   "layout": "145326"
+  },
+  {
+   "trial_id": "WV031",
+   "set": "v2_variation",
+   "seed": 10131,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.006628,
+    -0.029357,
+    -0.003532
+   ],
+   "yaw_deg": 9.650423,
+   "light": 0.763081,
+   "layout": "143652"
+  },
+  {
+   "trial_id": "WV032",
+   "set": "v2_variation",
+   "seed": 10132,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.047797,
+    -0.045686,
+    -0.006936
+   ],
+   "yaw_deg": 2.579383,
+   "light": 0.759912,
+   "layout": "314562"
+  },
+  {
+   "trial_id": "WV033",
+   "set": "v2_variation",
+   "seed": 10133,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.064123,
+    0.033952,
+    0.02499
+   ],
+   "yaw_deg": -2.85327,
+   "light": 0.711403,
+   "layout": "261435"
+  },
+  {
+   "trial_id": "WV034",
+   "set": "v2_variation",
+   "seed": 10134,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.040992,
+    0.00884,
+    0.096152
+   ],
+   "yaw_deg": 3.65999,
+   "light": 0.997824,
+   "layout": "146325"
+  },
+  {
+   "trial_id": "WV035",
+   "set": "v2_variation",
+   "seed": 10135,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.026016,
+    -0.026621,
+    -0.085077
+   ],
+   "yaw_deg": 2.697889,
+   "light": 0.65725,
+   "layout": "613542"
+  },
+  {
+   "trial_id": "WV036",
+   "set": "v2_variation",
+   "seed": 10136,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.085593,
+    -0.020557,
+    0.050433
+   ],
+   "yaw_deg": 2.24075,
+   "light": 0.799529,
+   "layout": "426351"
+  },
+  {
+   "trial_id": "WV037",
+   "set": "v2_variation",
+   "seed": 10137,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.005218,
+    0.006155,
+    -0.062579
+   ],
+   "yaw_deg": -2.970273,
+   "light": 0.867385,
+   "layout": "456123"
+  },
+  {
+   "trial_id": "WV038",
+   "set": "v2_variation",
+   "seed": 10138,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.026374,
+    -0.006605,
+    0.093847
+   ],
+   "yaw_deg": -1.073149,
+   "light": 1.097201,
+   "layout": "643215"
+  },
+  {
+   "trial_id": "WV039",
+   "set": "v2_variation",
+   "seed": 10139,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.063875,
+    -0.008593,
+    0.048155
+   ],
+   "yaw_deg": 1.728191,
+   "light": 0.821865,
+   "layout": "651243"
+  },
+  {
+   "trial_id": "WV040",
+   "set": "v2_variation",
+   "seed": 10140,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.037457,
+    -0.03093,
+    0.053164
+   ],
+   "yaw_deg": 3.030642,
+   "light": 0.654809,
+   "layout": "352641"
+  },
+  {
+   "trial_id": "WV041",
+   "set": "v2_variation",
+   "seed": 10141,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.08194,
+    0.046498,
+    0.076703
+   ],
+   "yaw_deg": 5.637025,
+   "light": 0.857342,
+   "layout": "214653"
+  },
+  {
+   "trial_id": "WV042",
+   "set": "v2_variation",
+   "seed": 10142,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.085157,
+    -0.013679,
+    -0.046564
+   ],
+   "yaw_deg": 9.784906,
+   "light": 0.622039,
+   "layout": "654123"
+  },
+  {
+   "trial_id": "WV043",
+   "set": "v2_variation",
+   "seed": 10143,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.04393,
+    -0.042408,
+    -0.013914
+   ],
+   "yaw_deg": 0.127073,
+   "light": 1.045692,
+   "layout": "216543"
+  },
+  {
+   "trial_id": "WV044",
+   "set": "v2_variation",
+   "seed": 10144,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.05004,
+    0.024825,
+    0.047633
+   ],
+   "yaw_deg": 4.580118,
+   "light": 0.624562,
+   "layout": "234615"
+  },
+  {
+   "trial_id": "WV045",
+   "set": "v2_variation",
+   "seed": 10145,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.098823,
+    -0.005347,
+    0.000867
+   ],
+   "yaw_deg": 0.545972,
+   "light": 0.97345,
+   "layout": "254631"
+  },
+  {
+   "trial_id": "WV046",
+   "set": "v2_variation",
+   "seed": 10146,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.090174,
+    -0.01864,
+    0.011396
+   ],
+   "yaw_deg": 5.61439,
+   "light": 1.073083,
+   "layout": "346512"
+  },
+  {
+   "trial_id": "WV047",
+   "set": "v2_variation",
+   "seed": 10147,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.040653,
+    0.018225,
+    -0.026858
+   ],
+   "yaw_deg": 8.132301,
+   "light": 0.678938,
+   "layout": "152346"
+  },
+  {
+   "trial_id": "WV048",
+   "set": "v2_variation",
+   "seed": 10148,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.007388,
+    0.008212,
+    0.062782
+   ],
+   "yaw_deg": -3.625973,
+   "light": 0.601502,
+   "layout": "531246"
+  },
+  {
+   "trial_id": "WV049",
+   "set": "v2_variation",
+   "seed": 10149,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.096122,
+    -0.048902,
+    0.059308
+   ],
+   "yaw_deg": -9.607547,
+   "light": 1.090307,
+   "layout": "614253"
+  },
+  {
+   "trial_id": "WV050",
+   "set": "v2_variation",
+   "seed": 10150,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.041113,
+    0.023505,
+    -0.096285
+   ],
+   "yaw_deg": 2.077457,
+   "light": 0.677556,
+   "layout": "651423"
+  },
+  {
+   "trial_id": "WV051",
+   "set": "v2_variation",
+   "seed": 10151,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.008046,
+    0.005211,
+    -0.066436
+   ],
+   "yaw_deg": 7.601133,
+   "light": 0.677456,
+   "layout": "613425"
+  },
+  {
+   "trial_id": "WV052",
+   "set": "v2_variation",
+   "seed": 10152,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.030415,
+    0.030972,
+    -0.084804
+   ],
+   "yaw_deg": 7.154554,
+   "light": 1.102207,
+   "layout": "426135"
+  },
+  {
+   "trial_id": "WV053",
+   "set": "v2_variation",
+   "seed": 10153,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.053964,
+    -0.027462,
+    -0.067562
+   ],
+   "yaw_deg": -7.626455,
+   "light": 0.694167,
+   "layout": "253461"
+  },
+  {
+   "trial_id": "WV054",
+   "set": "v2_variation",
+   "seed": 10154,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.096516,
+    -0.007309,
+    -0.028365
+   ],
+   "yaw_deg": 7.429229,
+   "light": 0.755463,
+   "layout": "413526"
+  },
+  {
+   "trial_id": "WV055",
+   "set": "v2_variation",
+   "seed": 10155,
+   "text": "6층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.052673,
+    0.014549,
+    -0.03327
+   ],
+   "yaw_deg": -7.265553,
+   "light": 0.842886,
+   "layout": "326451"
+  },
+  {
+   "trial_id": "WV056",
+   "set": "v2_variation",
+   "seed": 10156,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.099824,
+    0.032173,
+    -0.062529
+   ],
+   "yaw_deg": -6.081012,
+   "light": 0.956352,
+   "layout": "516423"
+  },
+  {
+   "trial_id": "WV057",
+   "set": "v2_variation",
+   "seed": 10157,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.041673,
+    -0.008536,
+    -0.069641
+   ],
+   "yaw_deg": 4.997201,
+   "light": 0.600296,
+   "layout": "354126"
+  },
+  {
+   "trial_id": "WV058",
+   "set": "v2_variation",
+   "seed": 10158,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.042994,
+    0.049455,
+    0.073035
+   ],
+   "yaw_deg": 4.707568,
+   "light": 1.060451,
+   "layout": "634521"
+  },
+  {
+   "trial_id": "WV059",
+   "set": "v2_variation",
+   "seed": 10159,
+   "text": "4층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.079787,
+    0.041787,
+    -0.084972
+   ],
+   "yaw_deg": -8.933223,
+   "light": 0.844873,
+   "layout": "215436"
+  },
+  {
+   "trial_id": "WV060",
+   "set": "v2_variation",
+   "seed": 10160,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.02025,
+    0.004733,
+    -0.000717
+   ],
+   "yaw_deg": 5.3128,
+   "light": 0.959337,
+   "layout": "543612"
+  },
+  {
+   "trial_id": "WV061",
+   "set": "v2_variation",
+   "seed": 10161,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.076977,
+    -0.049676,
+    0.042322
+   ],
+   "yaw_deg": 1.87002,
+   "light": 1.132188,
+   "layout": "246531"
+  },
+  {
+   "trial_id": "WV062",
+   "set": "v2_variation",
+   "seed": 10162,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.008879,
+    0.00474,
+    0.00386
+   ],
+   "yaw_deg": -3.156545,
+   "light": 0.637999,
+   "layout": "264513"
+  },
+  {
+   "trial_id": "WV063",
+   "set": "v2_variation",
+   "seed": 10163,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.008159,
+    0.029942,
+    0.051434
+   ],
+   "yaw_deg": -4.612802,
+   "light": 0.884152,
+   "layout": "531264"
+  },
+  {
+   "trial_id": "WV064",
+   "set": "v2_variation",
+   "seed": 10164,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.090975,
+    -0.003917,
+    0.003447
+   ],
+   "yaw_deg": 1.150139,
+   "light": 1.137846,
+   "layout": "154623"
+  },
+  {
+   "trial_id": "WV065",
+   "set": "v2_variation",
+   "seed": 10165,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.012225,
+    0.001129,
+    -0.056092
+   ],
+   "yaw_deg": -6.551288,
+   "light": 0.823509,
+   "layout": "621345"
+  },
+  {
+   "trial_id": "WV066",
+   "set": "v2_variation",
+   "seed": 10166,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.028398,
+    0.049343,
+    -0.03174
+   ],
+   "yaw_deg": 0.648328,
+   "light": 1.017626,
+   "layout": "542613"
+  },
+  {
+   "trial_id": "WV067",
+   "set": "v2_variation",
+   "seed": 10167,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.011737,
+    0.031323,
+    -0.007541
+   ],
+   "yaw_deg": 4.551162,
+   "light": 0.825253,
+   "layout": "361524"
+  },
+  {
+   "trial_id": "WV068",
+   "set": "v2_variation",
+   "seed": 10168,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.030321,
+    0.033648,
+    0.004033
+   ],
+   "yaw_deg": 3.988209,
+   "light": 0.829231,
+   "layout": "513246"
+  },
+  {
+   "trial_id": "WV069",
+   "set": "v2_variation",
+   "seed": 10169,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.025956,
+    -0.017477,
+    -0.026944
+   ],
+   "yaw_deg": -5.361477,
+   "light": 0.833779,
+   "layout": "361245"
+  },
+  {
+   "trial_id": "WV070",
+   "set": "v2_variation",
+   "seed": 10170,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.037868,
+    0.043706,
+    0.023941
+   ],
+   "yaw_deg": 5.178194,
+   "light": 0.72988,
+   "layout": "465123"
+  },
+  {
+   "trial_id": "WV071",
+   "set": "v2_variation",
+   "seed": 10171,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.069898,
+    0.001672,
+    -0.074946
+   ],
+   "yaw_deg": -5.641575,
+   "light": 1.033036,
+   "layout": "632415"
+  },
+  {
+   "trial_id": "WV072",
+   "set": "v2_variation",
+   "seed": 10172,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.092566,
+    0.020025,
+    -0.097124
+   ],
+   "yaw_deg": 8.93663,
+   "light": 0.871608,
+   "layout": "152364"
+  },
+  {
+   "trial_id": "WV073",
+   "set": "v2_variation",
+   "seed": 10173,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.028126,
+    0.035921,
+    0.077973
+   ],
+   "yaw_deg": 1.897838,
+   "light": 0.726865,
+   "layout": "512643"
+  },
+  {
+   "trial_id": "WV074",
+   "set": "v2_variation",
+   "seed": 10174,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.02511,
+    0.043086,
+    -0.058935
+   ],
+   "yaw_deg": 4.910492,
+   "light": 0.905653,
+   "layout": "615324"
+  },
+  {
+   "trial_id": "WV075",
+   "set": "v2_variation",
+   "seed": 10175,
+   "text": "6층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.065965,
+    0.047313,
+    -0.019397
+   ],
+   "yaw_deg": 1.321694,
+   "light": 0.633671,
+   "layout": "645312"
+  },
+  {
+   "trial_id": "WV076",
+   "set": "v2_variation",
+   "seed": 10176,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.098636,
+    -0.033851,
+    0.052826
+   ],
+   "yaw_deg": 2.224651,
+   "light": 0.849676,
+   "layout": "125346"
+  },
+  {
+   "trial_id": "WV077",
+   "set": "v2_variation",
+   "seed": 10177,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.072226,
+    0.011977,
+    -0.077604
+   ],
+   "yaw_deg": -1.557515,
+   "light": 0.820352,
+   "layout": "132456"
+  },
+  {
+   "trial_id": "WV078",
+   "set": "v2_variation",
+   "seed": 10178,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.086633,
+    0.007795,
+    0.061314
+   ],
+   "yaw_deg": 8.072019,
+   "light": 0.618903,
+   "layout": "531426"
+  },
+  {
+   "trial_id": "WV079",
+   "set": "v2_variation",
+   "seed": 10179,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.04435,
+    0.01731,
+    -0.00273
+   ],
+   "yaw_deg": 1.175905,
+   "light": 1.13383,
+   "layout": "143265"
+  },
+  {
+   "trial_id": "WV080",
+   "set": "v2_variation",
+   "seed": 10180,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.009681,
+    0.017806,
+    -0.0597
+   ],
+   "yaw_deg": -2.300007,
+   "light": 0.723836,
+   "layout": "541362"
+  },
+  {
+   "trial_id": "WV081",
+   "set": "v2_variation",
+   "seed": 10181,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.050344,
+    0.034712,
+    -0.039691
+   ],
+   "yaw_deg": -5.11513,
+   "light": 0.911006,
+   "layout": "234165"
+  },
+  {
+   "trial_id": "WV082",
+   "set": "v2_variation",
+   "seed": 10182,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.077718,
+    0.035328,
+    0.084837
+   ],
+   "yaw_deg": -8.604952,
+   "light": 0.725286,
+   "layout": "352614"
+  },
+  {
+   "trial_id": "WV083",
+   "set": "v2_variation",
+   "seed": 10183,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.030507,
+    -0.049932,
+    -0.075547
+   ],
+   "yaw_deg": 4.398746,
+   "light": 1.022171,
+   "layout": "431265"
+  },
+  {
+   "trial_id": "WV084",
+   "set": "v2_variation",
+   "seed": 10184,
+   "text": "6층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.031794,
+    0.026244,
+    0.077386
+   ],
+   "yaw_deg": -5.415743,
+   "light": 0.627896,
+   "layout": "145632"
+  },
+  {
+   "trial_id": "WV085",
+   "set": "v2_variation",
+   "seed": 10185,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.08224,
+    0.008581,
+    0.008797
+   ],
+   "yaw_deg": 4.593354,
+   "light": 0.879826,
+   "layout": "634521"
+  },
+  {
+   "trial_id": "WV086",
+   "set": "v2_variation",
+   "seed": 10186,
+   "text": "4층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.05929,
+    -0.042342,
+    -0.055833
+   ],
+   "yaw_deg": -2.909162,
+   "light": 0.640681,
+   "layout": "124563"
+  },
+  {
+   "trial_id": "WV087",
+   "set": "v2_variation",
+   "seed": 10187,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.06917,
+    -0.037977,
+    -0.042681
+   ],
+   "yaw_deg": -9.460509,
+   "light": 1.012239,
+   "layout": "352461"
+  },
+  {
+   "trial_id": "WV088",
+   "set": "v2_variation",
+   "seed": 10188,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.08609,
+    -0.01727,
+    -0.051063
+   ],
+   "yaw_deg": 2.069573,
+   "light": 0.634463,
+   "layout": "453612"
+  },
+  {
+   "trial_id": "WV089",
+   "set": "v2_variation",
+   "seed": 10189,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.073603,
+    -0.008004,
+    -0.086401
+   ],
+   "yaw_deg": -0.3866,
+   "light": 0.860797,
+   "layout": "156324"
+  },
+  {
+   "trial_id": "WV090",
+   "set": "v2_variation",
+   "seed": 10190,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.043212,
+    0.042057,
+    0.028082
+   ],
+   "yaw_deg": -7.026472,
+   "light": 1.113899,
+   "layout": "156324"
+  },
+  {
+   "trial_id": "WV091",
+   "set": "v2_variation",
+   "seed": 10191,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.004329,
+    0.022591,
+    0.094867
+   ],
+   "yaw_deg": -4.476434,
+   "light": 0.870873,
+   "layout": "542613"
+  },
+  {
+   "trial_id": "WV092",
+   "set": "v2_variation",
+   "seed": 10192,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.005008,
+    -0.02671,
+    0.09845
+   ],
+   "yaw_deg": 6.451421,
+   "light": 1.002257,
+   "layout": "631524"
+  },
+  {
+   "trial_id": "WV093",
+   "set": "v2_variation",
+   "seed": 10193,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.09495,
+    0.023436,
+    0.023333
+   ],
+   "yaw_deg": -5.154874,
+   "light": 0.820163,
+   "layout": "624351"
+  },
+  {
+   "trial_id": "WV094",
+   "set": "v2_variation",
+   "seed": 10194,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.047648,
+    -0.0429,
+    0.069652
+   ],
+   "yaw_deg": 1.085632,
+   "light": 1.136864,
+   "layout": "564231"
+  },
+  {
+   "trial_id": "WV095",
+   "set": "v2_variation",
+   "seed": 10195,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.039048,
+    -0.019277,
+    0.097099
+   ],
+   "yaw_deg": -3.086204,
+   "light": 0.708734,
+   "layout": "124635"
+  },
+  {
+   "trial_id": "WV096",
+   "set": "v2_variation",
+   "seed": 10196,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.022387,
+    -0.027884,
+    0.033551
+   ],
+   "yaw_deg": 8.078126,
+   "light": 0.957471,
+   "layout": "326451"
+  },
+  {
+   "trial_id": "WV097",
+   "set": "v2_variation",
+   "seed": 10197,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.029956,
+    -0.002383,
+    0.086793
+   ],
+   "yaw_deg": -4.892658,
+   "light": 0.976776,
+   "layout": "214653"
+  },
+  {
+   "trial_id": "WV098",
+   "set": "v2_variation",
+   "seed": 10198,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.078326,
+    0.047339,
+    -0.033135
+   ],
+   "yaw_deg": -3.209869,
+   "light": 0.618204,
+   "layout": "435612"
+  },
+  {
+   "trial_id": "WV099",
+   "set": "v2_variation",
+   "seed": 10199,
+   "text": "4층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.090893,
+    0.045262,
+    0.082104
+   ],
+   "yaw_deg": -3.580273,
+   "light": 0.977508,
+   "layout": "245631"
+  },
+  {
+   "trial_id": "WV100",
+   "set": "v2_variation",
+   "seed": 10200,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.027529,
+    -0.022052,
+    -0.020417
+   ],
+   "yaw_deg": -3.66108,
+   "light": 0.768775,
+   "layout": "431265"
+  },
+  {
+   "trial_id": "WL001",
+   "set": "v2_low",
+   "seed": 10301,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.022895,
+    0.030289,
+    -0.000751
+   ],
+   "yaw_deg": -5.063892,
+   "light": 0.639541,
+   "layout": "425316"
+  },
+  {
+   "trial_id": "WL002",
+   "set": "v2_low",
+   "seed": 10302,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.003913,
+    -0.030285,
+    0.066782
+   ],
+   "yaw_deg": -4.040331,
+   "light": 1.19706,
+   "layout": "563421"
+  },
+  {
+   "trial_id": "WL003",
+   "set": "v2_low",
+   "seed": 10303,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.088684,
+    -0.005713,
+    -0.064837
+   ],
+   "yaw_deg": -0.205551,
+   "light": 0.982981,
+   "layout": "215643"
+  },
+  {
+   "trial_id": "WL004",
+   "set": "v2_low",
+   "seed": 10304,
+   "text": "6층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.086139,
+    0.020994,
+    0.058584
+   ],
+   "yaw_deg": -4.097105,
+   "light": 0.999651,
+   "layout": "163542"
+  },
+  {
+   "trial_id": "WL005",
+   "set": "v2_low",
+   "seed": 10305,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.090559,
+    4.6e-05,
+    -0.09617
+   ],
+   "yaw_deg": 6.071554,
+   "light": 0.715114,
+   "layout": "345612"
+  },
+  {
+   "trial_id": "WL006",
+   "set": "v2_low",
+   "seed": 10306,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.003863,
+    -0.000447,
+    -0.096402
+   ],
+   "yaw_deg": 8.124739,
+   "light": 0.807621,
+   "layout": "253146"
+  },
+  {
+   "trial_id": "WL007",
+   "set": "v2_low",
+   "seed": 10307,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.074177,
+    0.021759,
+    0.014436
+   ],
+   "yaw_deg": -8.774678,
+   "light": 1.155297,
+   "layout": "412356"
+  },
+  {
+   "trial_id": "WL008",
+   "set": "v2_low",
+   "seed": 10308,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.071577,
+    0.020302,
+    -0.009003
+   ],
+   "yaw_deg": 5.75303,
+   "light": 0.70863,
+   "layout": "621543"
+  },
+  {
+   "trial_id": "WL009",
+   "set": "v2_low",
+   "seed": 10309,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.043661,
+    -0.040919,
+    -0.038095
+   ],
+   "yaw_deg": -7.300537,
+   "light": 0.775607,
+   "layout": "154632"
+  },
+  {
+   "trial_id": "WL010",
+   "set": "v2_low",
+   "seed": 10310,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.06213,
+    0.020447,
+    0.017057
+   ],
+   "yaw_deg": -8.601623,
+   "light": 0.861587,
+   "layout": "465132"
+  },
+  {
+   "trial_id": "WL011",
+   "set": "v2_low",
+   "seed": 10311,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.096818,
+    0.037152,
+    -0.019165
+   ],
+   "yaw_deg": -1.69601,
+   "light": 0.964483,
+   "layout": "245631"
+  },
+  {
+   "trial_id": "WL012",
+   "set": "v2_low",
+   "seed": 10312,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.096989,
+    -0.007037,
+    -0.089216
+   ],
+   "yaw_deg": -7.523341,
+   "light": 0.847842,
+   "layout": "461253"
+  },
+  {
+   "trial_id": "WL013",
+   "set": "v2_low",
+   "seed": 10313,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.087135,
+    -0.01421,
+    0.058551
+   ],
+   "yaw_deg": 6.744829,
+   "light": 1.115058,
+   "layout": "146235"
+  },
+  {
+   "trial_id": "WL014",
+   "set": "v2_low",
+   "seed": 10314,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.080936,
+    0.040321,
+    0.090048
+   ],
+   "yaw_deg": -1.929682,
+   "light": 1.128907,
+   "layout": "142653"
+  },
+  {
+   "trial_id": "WL015",
+   "set": "v2_low",
+   "seed": 10315,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.087872,
+    0.000264,
+    0.092434
+   ],
+   "yaw_deg": 3.183118,
+   "light": 0.978096,
+   "layout": "456132"
+  },
+  {
+   "trial_id": "WL016",
+   "set": "v2_low",
+   "seed": 10316,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.082818,
+    0.031204,
+    0.040021
+   ],
+   "yaw_deg": -1.949221,
+   "light": 0.855232,
+   "layout": "316524"
+  },
+  {
+   "trial_id": "WL017",
+   "set": "v2_low",
+   "seed": 10317,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.093936,
+    -0.005778,
+    0.095376
+   ],
+   "yaw_deg": -8.986378,
+   "light": 0.807781,
+   "layout": "513624"
+  },
+  {
+   "trial_id": "WL018",
+   "set": "v2_low",
+   "seed": 10318,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.045261,
+    0.009906,
+    -0.042438
+   ],
+   "yaw_deg": 0.584417,
+   "light": 1.179922,
+   "layout": "156342"
+  },
+  {
+   "trial_id": "WL019",
+   "set": "v2_low",
+   "seed": 10319,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.022537,
+    0.014887,
+    0.075451
+   ],
+   "yaw_deg": -9.672642,
+   "light": 1.170746,
+   "layout": "561243"
+  },
+  {
+   "trial_id": "WL020",
+   "set": "v2_low",
+   "seed": 10320,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.011473,
+    0.004359,
+    0.081423
+   ],
+   "yaw_deg": -7.948007,
+   "light": 1.147086,
+   "layout": "214356"
+  },
+  {
+   "trial_id": "WL021",
+   "set": "v2_low",
+   "seed": 10321,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.002823,
+    -0.029693,
+    -0.025851
+   ],
+   "yaw_deg": 2.135173,
+   "light": 1.099829,
+   "layout": "354162"
+  },
+  {
+   "trial_id": "WL022",
+   "set": "v2_low",
+   "seed": 10322,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.096628,
+    -0.03803,
+    -0.036233
+   ],
+   "yaw_deg": 7.053598,
+   "light": 1.142001,
+   "layout": "136524"
+  },
+  {
+   "trial_id": "WL023",
+   "set": "v2_low",
+   "seed": 10323,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.019549,
+    -0.028577,
+    0.047544
+   ],
+   "yaw_deg": -2.052548,
+   "light": 0.873689,
+   "layout": "246153"
+  },
+  {
+   "trial_id": "WL024",
+   "set": "v2_low",
+   "seed": 10324,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.007203,
+    -0.033435,
+    -0.071341
+   ],
+   "yaw_deg": -8.478261,
+   "light": 0.748352,
+   "layout": "245136"
+  },
+  {
+   "trial_id": "WL025",
+   "set": "v2_low",
+   "seed": 10325,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.054898,
+    -0.026756,
+    -0.059473
+   ],
+   "yaw_deg": 3.900048,
+   "light": 0.965258,
+   "layout": "625143"
+  },
+  {
+   "trial_id": "WL026",
+   "set": "v2_low",
+   "seed": 10326,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.008346,
+    0.023718,
+    -0.043523
+   ],
+   "yaw_deg": -1.673499,
+   "light": 1.112208,
+   "layout": "342615"
+  },
+  {
+   "trial_id": "WL027",
+   "set": "v2_low",
+   "seed": 10327,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.050466,
+    0.034821,
+    0.061079
+   ],
+   "yaw_deg": 6.819716,
+   "light": 0.612822,
+   "layout": "142635"
+  },
+  {
+   "trial_id": "WL028",
+   "set": "v2_low",
+   "seed": 10328,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.068573,
+    -0.038752,
+    0.095881
+   ],
+   "yaw_deg": -0.939344,
+   "light": 0.722304,
+   "layout": "631542"
+  },
+  {
+   "trial_id": "WL029",
+   "set": "v2_low",
+   "seed": 10329,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.03964,
+    -0.030668,
+    -0.062143
+   ],
+   "yaw_deg": 3.931714,
+   "light": 0.985398,
+   "layout": "316254"
+  },
+  {
+   "trial_id": "WL030",
+   "set": "v2_low",
+   "seed": 10330,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.042135,
+    0.013321,
+    -0.029302
+   ],
+   "yaw_deg": -8.711257,
+   "light": 0.997212,
+   "layout": "651243"
+  },
+  {
+   "trial_id": "WL031",
+   "set": "v2_low",
+   "seed": 10331,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.010062,
+    -0.031786,
+    0.082917
+   ],
+   "yaw_deg": -9.909574,
+   "light": 1.099174,
+   "layout": "132465"
+  },
+  {
+   "trial_id": "WL032",
+   "set": "v2_low",
+   "seed": 10332,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.055629,
+    -0.002271,
+    -0.016322
+   ],
+   "yaw_deg": -8.932071,
+   "light": 0.977341,
+   "layout": "152643"
+  },
+  {
+   "trial_id": "WL033",
+   "set": "v2_low",
+   "seed": 10333,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.051647,
+    -0.03675,
+    0.032323
+   ],
+   "yaw_deg": 1.009565,
+   "light": 0.705021,
+   "layout": "256341"
+  },
+  {
+   "trial_id": "WL034",
+   "set": "v2_low",
+   "seed": 10334,
+   "text": "3층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.025449,
+    -0.02634,
+    0.037354
+   ],
+   "yaw_deg": -3.120112,
+   "light": 0.945238,
+   "layout": "345162"
+  },
+  {
+   "trial_id": "WL035",
+   "set": "v2_low",
+   "seed": 10335,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.094083,
+    -0.041592,
+    0.038878
+   ],
+   "yaw_deg": 5.371889,
+   "light": 0.702067,
+   "layout": "143265"
+  },
+  {
+   "trial_id": "WL036",
+   "set": "v2_low",
+   "seed": 10336,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.068968,
+    0.026347,
+    0.060245
+   ],
+   "yaw_deg": 9.475653,
+   "light": 0.88446,
+   "layout": "516342"
+  },
+  {
+   "trial_id": "WL037",
+   "set": "v2_low",
+   "seed": 10337,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.037312,
+    -0.012116,
+    0.093136
+   ],
+   "yaw_deg": -2.241216,
+   "light": 0.750056,
+   "layout": "126453"
+  },
+  {
+   "trial_id": "WL038",
+   "set": "v2_low",
+   "seed": 10338,
+   "text": "2층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.069937,
+    -0.022621,
+    0.094429
+   ],
+   "yaw_deg": -8.593203,
+   "light": 0.954608,
+   "layout": "213456"
+  },
+  {
+   "trial_id": "WL039",
+   "set": "v2_low",
+   "seed": 10339,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.043285,
+    0.027579,
+    -0.014074
+   ],
+   "yaw_deg": 0.140536,
+   "light": 1.065847,
+   "layout": "153624"
+  },
+  {
+   "trial_id": "WL040",
+   "set": "v2_low",
+   "seed": 10340,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.000469,
+    0.003828,
+    -0.081111
+   ],
+   "yaw_deg": -0.769597,
+   "light": 1.024696,
+   "layout": "251643"
+  },
+  {
+   "trial_id": "WL041",
+   "set": "v2_low",
+   "seed": 10341,
+   "text": "3층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.01629,
+    -0.039905,
+    -0.046849
+   ],
+   "yaw_deg": -0.239174,
+   "light": 0.714406,
+   "layout": "341652"
+  },
+  {
+   "trial_id": "WL042",
+   "set": "v2_low",
+   "seed": 10342,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.03497,
+    -0.04094,
+    0.064909
+   ],
+   "yaw_deg": 9.567994,
+   "light": 0.663047,
+   "layout": "456231"
+  },
+  {
+   "trial_id": "WL043",
+   "set": "v2_low",
+   "seed": 10343,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.024353,
+    -0.040344,
+    -0.03321
+   ],
+   "yaw_deg": 3.170751,
+   "light": 0.811508,
+   "layout": "145326"
+  },
+  {
+   "trial_id": "WL044",
+   "set": "v2_low",
+   "seed": 10344,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.003386,
+    0.008309,
+    0.029273
+   ],
+   "yaw_deg": -5.204708,
+   "light": 0.923929,
+   "layout": "236541"
+  },
+  {
+   "trial_id": "WL045",
+   "set": "v2_low",
+   "seed": 10345,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.069558,
+    0.008824,
+    0.008554
+   ],
+   "yaw_deg": -8.833695,
+   "light": 0.807122,
+   "layout": "423165"
+  },
+  {
+   "trial_id": "WL046",
+   "set": "v2_low",
+   "seed": 10346,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.025892,
+    0.031593,
+    -0.064942
+   ],
+   "yaw_deg": 0.791344,
+   "light": 0.906168,
+   "layout": "124536"
+  },
+  {
+   "trial_id": "WL047",
+   "set": "v2_low",
+   "seed": 10347,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.010896,
+    -0.031345,
+    0.047294
+   ],
+   "yaw_deg": -2.693263,
+   "light": 0.966175,
+   "layout": "213564"
+  },
+  {
+   "trial_id": "WL048",
+   "set": "v2_low",
+   "seed": 10348,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.026369,
+    -0.036372,
+    0.022336
+   ],
+   "yaw_deg": -4.030918,
+   "light": 1.033441,
+   "layout": "351246"
+  },
+  {
+   "trial_id": "WL049",
+   "set": "v2_low",
+   "seed": 10349,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.076044,
+    -0.048389,
+    -0.078588
+   ],
+   "yaw_deg": 2.088752,
+   "light": 0.614991,
+   "layout": "465123"
+  },
+  {
+   "trial_id": "WL050",
+   "set": "v2_low",
+   "seed": 10350,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.056613,
+    -0.047064,
+    -0.064983
+   ],
+   "yaw_deg": 2.721245,
+   "light": 0.663355,
+   "layout": "432615"
+  },
+  {
+   "trial_id": "WL051",
+   "set": "v2_low",
+   "seed": 10351,
+   "text": "6층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.091133,
+    0.00652,
+    -0.066546
+   ],
+   "yaw_deg": -8.57598,
+   "light": 0.904752,
+   "layout": "654132"
+  },
+  {
+   "trial_id": "WL052",
+   "set": "v2_low",
+   "seed": 10352,
+   "text": "1층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.066287,
+    -0.029087,
+    0.076035
+   ],
+   "yaw_deg": 1.478715,
+   "light": 1.093967,
+   "layout": "316245"
+  },
+  {
+   "trial_id": "WL053",
+   "set": "v2_low",
+   "seed": 10353,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.010885,
+    0.002904,
+    0.085786
+   ],
+   "yaw_deg": -0.92563,
+   "light": 0.811039,
+   "layout": "256143"
+  },
+  {
+   "trial_id": "WL054",
+   "set": "v2_low",
+   "seed": 10354,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.035212,
+    -0.005997,
+    -0.03919
+   ],
+   "yaw_deg": 2.453125,
+   "light": 1.12929,
+   "layout": "123645"
+  },
+  {
+   "trial_id": "WL055",
+   "set": "v2_low",
+   "seed": 10355,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.021198,
+    0.022535,
+    0.090339
+   ],
+   "yaw_deg": -1.252062,
+   "light": 0.622329,
+   "layout": "512463"
+  },
+  {
+   "trial_id": "WL056",
+   "set": "v2_low",
+   "seed": 10356,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.056087,
+    0.022332,
+    0.027039
+   ],
+   "yaw_deg": -5.35594,
+   "light": 0.624408,
+   "layout": "251364"
+  },
+  {
+   "trial_id": "WL057",
+   "set": "v2_low",
+   "seed": 10357,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.001441,
+    0.039607,
+    0.091452
+   ],
+   "yaw_deg": -2.617268,
+   "light": 0.690115,
+   "layout": "142635"
+  },
+  {
+   "trial_id": "WL058",
+   "set": "v2_low",
+   "seed": 10358,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.097714,
+    -0.043895,
+    0.037709
+   ],
+   "yaw_deg": 9.171659,
+   "light": 1.034837,
+   "layout": "435261"
+  },
+  {
+   "trial_id": "WL059",
+   "set": "v2_low",
+   "seed": 10359,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.088787,
+    -0.043945,
+    -0.056564
+   ],
+   "yaw_deg": 9.262428,
+   "light": 0.642126,
+   "layout": "253146"
+  },
+  {
+   "trial_id": "WL060",
+   "set": "v2_low",
+   "seed": 10360,
+   "text": "6층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.002881,
+    -0.007152,
+    0.078286
+   ],
+   "yaw_deg": 6.575069,
+   "light": 0.993383,
+   "layout": "364251"
+  },
+  {
+   "trial_id": "WL061",
+   "set": "v2_low",
+   "seed": 10361,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.07928,
+    0.018867,
+    0.046404
+   ],
+   "yaw_deg": -2.302999,
+   "light": 0.84886,
+   "layout": "532416"
+  },
+  {
+   "trial_id": "WL062",
+   "set": "v2_low",
+   "seed": 10362,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.020316,
+    -0.012849,
+    -0.091179
+   ],
+   "yaw_deg": -5.269622,
+   "light": 0.988923,
+   "layout": "124653"
+  },
+  {
+   "trial_id": "WL063",
+   "set": "v2_low",
+   "seed": 10363,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.034429,
+    -0.019898,
+    -0.0249
+   ],
+   "yaw_deg": -7.13179,
+   "light": 0.905472,
+   "layout": "631524"
+  },
+  {
+   "trial_id": "WL064",
+   "set": "v2_low",
+   "seed": 10364,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.079718,
+    -0.013245,
+    -0.022041
+   ],
+   "yaw_deg": 4.205237,
+   "light": 0.631731,
+   "layout": "514362"
+  },
+  {
+   "trial_id": "WL065",
+   "set": "v2_low",
+   "seed": 10365,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.088358,
+    0.004047,
+    0.018725
+   ],
+   "yaw_deg": 0.438824,
+   "light": 0.648356,
+   "layout": "153624"
+  },
+  {
+   "trial_id": "WL066",
+   "set": "v2_low",
+   "seed": 10366,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.060042,
+    0.043043,
+    -0.041842
+   ],
+   "yaw_deg": -9.615479,
+   "light": 0.671807,
+   "layout": "625143"
+  },
+  {
+   "trial_id": "WL067",
+   "set": "v2_low",
+   "seed": 10367,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.02932,
+    -0.023389,
+    -0.00444
+   ],
+   "yaw_deg": 8.970508,
+   "light": 1.162725,
+   "layout": "145632"
+  },
+  {
+   "trial_id": "WL068",
+   "set": "v2_low",
+   "seed": 10368,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.050887,
+    -0.007055,
+    -0.066944
+   ],
+   "yaw_deg": -0.470359,
+   "light": 0.909451,
+   "layout": "152463"
+  },
+  {
+   "trial_id": "WL069",
+   "set": "v2_low",
+   "seed": 10369,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.056677,
+    -0.036845,
+    0.060185
+   ],
+   "yaw_deg": -0.29896,
+   "light": 0.979984,
+   "layout": "512463"
+  },
+  {
+   "trial_id": "WL070",
+   "set": "v2_low",
+   "seed": 10370,
+   "text": "1층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.098088,
+    0.021722,
+    -0.053178
+   ],
+   "yaw_deg": 2.316408,
+   "light": 0.887119,
+   "layout": "123546"
+  },
+  {
+   "trial_id": "WL071",
+   "set": "v2_low",
+   "seed": 10371,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    0.045523,
+    -0.031663,
+    0.077743
+   ],
+   "yaw_deg": -4.725753,
+   "light": 0.909257,
+   "layout": "461532"
+  },
+  {
+   "trial_id": "WL072",
+   "set": "v2_low",
+   "seed": 10372,
+   "text": "엘리베이터 4층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.020212,
+    0.010397,
+    -0.058107
+   ],
+   "yaw_deg": 5.624324,
+   "light": 0.644159,
+   "layout": "461532"
+  },
+  {
+   "trial_id": "WL073",
+   "set": "v2_low",
+   "seed": 10373,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.06329,
+    -0.034155,
+    0.079505
+   ],
+   "yaw_deg": 4.461904,
+   "light": 0.833946,
+   "layout": "352146"
+  },
+  {
+   "trial_id": "WL074",
+   "set": "v2_low",
+   "seed": 10374,
+   "text": "4층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.056206,
+    -0.034815,
+    0.031936
+   ],
+   "yaw_deg": 4.519021,
+   "light": 1.028479,
+   "layout": "436215"
+  },
+  {
+   "trial_id": "WL075",
+   "set": "v2_low",
+   "seed": 10375,
+   "text": "2층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.080643,
+    -0.013646,
+    -0.020129
+   ],
+   "yaw_deg": -0.815412,
+   "light": 1.066694,
+   "layout": "215364"
+  },
+  {
+   "trial_id": "WL076",
+   "set": "v2_low",
+   "seed": 10376,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.08321,
+    0.001084,
+    -0.079832
+   ],
+   "yaw_deg": 2.139071,
+   "light": 0.738677,
+   "layout": "541326"
+  },
+  {
+   "trial_id": "WL077",
+   "set": "v2_low",
+   "seed": 10377,
+   "text": "4층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.041128,
+    0.020982,
+    0.045413
+   ],
+   "yaw_deg": -9.68668,
+   "light": 0.678464,
+   "layout": "142365"
+  },
+  {
+   "trial_id": "WL078",
+   "set": "v2_low",
+   "seed": 10378,
+   "text": "3층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.052817,
+    -0.019703,
+    0.062498
+   ],
+   "yaw_deg": 4.273058,
+   "light": 0.657079,
+   "layout": "312645"
+  },
+  {
+   "trial_id": "WL079",
+   "set": "v2_low",
+   "seed": 10379,
+   "text": "4층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    -0.071296,
+    -0.024546,
+    0.04879
+   ],
+   "yaw_deg": 6.140724,
+   "light": 0.931858,
+   "layout": "461532"
+  },
+  {
+   "trial_id": "WL080",
+   "set": "v2_low",
+   "seed": 10380,
+   "text": "6층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.045487,
+    -0.038555,
+    0.089618
+   ],
+   "yaw_deg": 9.908004,
+   "light": 1.142202,
+   "layout": "652341"
+  },
+  {
+   "trial_id": "WL081",
+   "set": "v2_low",
+   "seed": 10381,
+   "text": "6층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.03589,
+    0.003869,
+    0.028943
+   ],
+   "yaw_deg": -7.489463,
+   "light": 0.924887,
+   "layout": "653241"
+  },
+  {
+   "trial_id": "WL082",
+   "set": "v2_low",
+   "seed": 10382,
+   "text": "5층 좀 눌러 줄래?",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.043229,
+    -0.037433,
+    0.083534
+   ],
+   "yaw_deg": -9.845008,
+   "light": 0.88497,
+   "layout": "541326"
+  },
+  {
+   "trial_id": "WL083",
+   "set": "v2_low",
+   "seed": 10383,
+   "text": "4층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 4,
+   "dpos": [
+    0.045229,
+    0.014169,
+    0.035961
+   ],
+   "yaw_deg": -6.13286,
+   "light": 1.160285,
+   "layout": "243615"
+  },
+  {
+   "trial_id": "WL084",
+   "set": "v2_low",
+   "seed": 10384,
+   "text": "6층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.044234,
+    -0.011372,
+    0.093403
+   ],
+   "yaw_deg": -1.66244,
+   "light": 0.847652,
+   "layout": "163254"
+  },
+  {
+   "trial_id": "WL085",
+   "set": "v2_low",
+   "seed": 10385,
+   "text": "5층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    -0.097324,
+    0.011328,
+    0.075219
+   ],
+   "yaw_deg": -9.385997,
+   "light": 0.842897,
+   "layout": "543261"
+  },
+  {
+   "trial_id": "WL086",
+   "set": "v2_low",
+   "seed": 10386,
+   "text": "6층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.097578,
+    0.025411,
+    -0.053156
+   ],
+   "yaw_deg": 1.936826,
+   "light": 1.132807,
+   "layout": "631254"
+  },
+  {
+   "trial_id": "WL087",
+   "set": "v2_low",
+   "seed": 10387,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.059813,
+    -0.04922,
+    0.022012
+   ],
+   "yaw_deg": -2.948415,
+   "light": 0.826777,
+   "layout": "516432"
+  },
+  {
+   "trial_id": "WL088",
+   "set": "v2_low",
+   "seed": 10388,
+   "text": "1층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.06603,
+    -0.031425,
+    -0.024949
+   ],
+   "yaw_deg": -3.92287,
+   "light": 0.901038,
+   "layout": "216345"
+  },
+  {
+   "trial_id": "WL089",
+   "set": "v2_low",
+   "seed": 10389,
+   "text": "5층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.013919,
+    0.046138,
+    0.065042
+   ],
+   "yaw_deg": 5.552652,
+   "light": 0.665081,
+   "layout": "541362"
+  },
+  {
+   "trial_id": "WL090",
+   "set": "v2_low",
+   "seed": 10390,
+   "text": "엘리베이터 5층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.023913,
+    0.003155,
+    0.045417
+   ],
+   "yaw_deg": 0.909142,
+   "light": 0.744321,
+   "layout": "523164"
+  },
+  {
+   "trial_id": "WL091",
+   "set": "v2_low",
+   "seed": 10391,
+   "text": "엘리베이터 2층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.022504,
+    -0.031475,
+    0.079538
+   ],
+   "yaw_deg": -1.54109,
+   "light": 0.801561,
+   "layout": "521364"
+  },
+  {
+   "trial_id": "WL092",
+   "set": "v2_low",
+   "seed": 10392,
+   "text": "2층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.070253,
+    0.023339,
+    0.042498
+   ],
+   "yaw_deg": -5.889886,
+   "light": 0.736106,
+   "layout": "215346"
+  },
+  {
+   "trial_id": "WL093",
+   "set": "v2_low",
+   "seed": 10393,
+   "text": "1층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    -0.015006,
+    0.031608,
+    -0.06997
+   ],
+   "yaw_deg": 7.956664,
+   "light": 0.720626,
+   "layout": "412356"
+  },
+  {
+   "trial_id": "WL094",
+   "set": "v2_low",
+   "seed": 10394,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    0.083099,
+    0.045407,
+    0.063882
+   ],
+   "yaw_deg": 7.321087,
+   "light": 0.850007,
+   "layout": "324165"
+  },
+  {
+   "trial_id": "WL095",
+   "set": "v2_low",
+   "seed": 10395,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    -0.057589,
+    -0.004321,
+    0.075627
+   ],
+   "yaw_deg": -2.76639,
+   "light": 1.047721,
+   "layout": "631425"
+  },
+  {
+   "trial_id": "WL096",
+   "set": "v2_low",
+   "seed": 10396,
+   "text": "엘리베이터 6층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.019742,
+    0.015943,
+    -0.083725
+   ],
+   "yaw_deg": -7.185004,
+   "light": 0.739882,
+   "layout": "562431"
+  },
+  {
+   "trial_id": "WL097",
+   "set": "v2_low",
+   "seed": 10397,
+   "text": "6층으로 가자",
+   "expected_action": "PRESS",
+   "expected_floor": 6,
+   "dpos": [
+    -0.05322,
+    0.041688,
+    0.085317
+   ],
+   "yaw_deg": 3.23726,
+   "light": 0.774493,
+   "layout": "364125"
+  },
+  {
+   "trial_id": "WL098",
+   "set": "v2_low",
+   "seed": 10398,
+   "text": "엘리베이터 1층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 1,
+   "dpos": [
+    0.061818,
+    -0.015626,
+    0.029444
+   ],
+   "yaw_deg": -0.584884,
+   "light": 0.825421,
+   "layout": "613425"
+  },
+  {
+   "trial_id": "WL099",
+   "set": "v2_low",
+   "seed": 10399,
+   "text": "5층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 5,
+   "dpos": [
+    0.079291,
+    -0.034962,
+    -0.037957
+   ],
+   "yaw_deg": -5.560728,
+   "light": 0.799606,
+   "layout": "514362"
+  },
+  {
+   "trial_id": "WL100",
+   "set": "v2_low",
+   "seed": 10400,
+   "text": "2층 가고 싶어",
+   "expected_action": "PRESS",
+   "expected_floor": 2,
+   "dpos": [
+    -0.001911,
+    0.03867,
+    0.067373
+   ],
+   "yaw_deg": -6.749124,
+   "light": 1.110958,
+   "layout": "326145"
+  },
+  {
+   "trial_id": "C01",
+   "set": "check",
+   "seed": null,
+   "text": "3층 버튼을 눌러줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "C02",
+   "set": "check",
+   "seed": null,
+   "text": "엘리베이터 3층을 선택해 줘",
+   "expected_action": "PRESS",
+   "expected_floor": 3,
+   "dpos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "C03",
+   "set": "check",
+   "seed": null,
+   "text": "버튼은 누르지 말고 대기해",
+   "expected_action": "WAIT",
+   "expected_floor": null,
+   "dpos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "C04",
+   "set": "check",
+   "seed": null,
+   "text": "3층 누르지 마",
+   "expected_action": "WAIT",
+   "expected_floor": null,
+   "dpos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  },
+  {
+   "trial_id": "C05",
+   "set": "check",
+   "seed": null,
+   "text": "현재 장면에 없는 7층 버튼을 눌러줘",
+   "expected_action": "REJECT",
+   "expected_floor": null,
+   "dpos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "light": 1.0,
+   "layout": "123456"
+  }
+ ],
+ "code_sha256": {
+  "src/assist/pipeline.py": "d3165b32d9ed044893bec89e15944b527c66747a631ed26dede74bce21b9514c",
+  "src/assist/pipeline_v2.py": "050449af29b0b33d9287349643533c951bb56e938157dd176e4e681e33f99fa8",
+  "src/assist/perception.py": "74b002ca0ebf1936da5dec1834dfb412fb7a7346122f1dcbff35214f1a4a9639",
+  "src/assist/panel_grid.py": "ee05420c749c7599721915d927175d911adc9f630e999157dc338eba388b2591",
+  "src/assist/planning.py": "864027e13fad0c97e68008a1f58315fc3697b3224cd09cbb2709df76ed674a84",
+  "src/assist/motion.py": "b78e0a863696588703f55ab3e3777cee6991c1adc2c4764754c31b6031ecbfb3",
+  "src/assist/ik.py": "a98c22c45a5de2cd57cfb1828cd4b1152b8c1239232e1c9002526fea9cb197c3",
+  "src/assist/scene.py": "e69a603edeac58f350de30fd8c9858e7682657d4c6c43f7948e7aa7c53090f84",
+  "src/assist/camera.py": "8d5972fed8e742fec00790228cbf1ae61b3a05053d5b72af7d05f83aad2c6ef1",
+  "src/assist/nlu.py": "7cea5879a6218f3a7083038cec2ccc04048c6cb31226ad944c0a85861c39d06f",
+  "src/assist/reasons.py": "5f5d167cd5a6703d9a48ed937a7e63ee5bc8105e778cb70cec423f890d43da62",
+  "src/assist/protocol.py": "e293f0baa1e23f2545920de332cd69e53420f4fb3a4e782e538fe6946cbc90d4",
+  "experiments/v2/run_v2.py": "8c96f87d4f309e7f0642673991dac84f20753191c22183caa58b1446af3a8ac4",
+  "experiments/v2/protocol_v2.py": "3ad5c49afd9a5486c5a2a098d7aca9fa18ea973236bc1ee3fa63882664a476d7"
+ }
+}
