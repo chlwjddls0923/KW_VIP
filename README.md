@@ -9,10 +9,11 @@
 - 원본 모델 대비 바꾼 것: `docs/MODEL_CHANGES.md`
 - 평가 결과: `results/summary.md`, 영상: `results/video/`(목록 `results/video/index.md`)
 - 진행 기록: `docs/PROGRESS.md`
+- v2(이 브랜치, 팀원 구현에서 가져온 보완): `results/v2/README.md`, 동작 설명은 `docs/EXPLAIN.md` 7절
 
 ## 실행 환경
 
-- Mac mini (Apple M4, 16 GB), macOS 26.7.1, GPU 사용 안 함
+- Mac mini (Apple M4, 16 GB), macOS 26.7.1. 별도 GPU 없음(해석·인식·IK는 CPU, 카메라 영상 렌더링만 칩 내장 GPU의 OpenGL)
 - Python 3.11 (확인한 버전 3.11.13, Homebrew `/opt/homebrew/bin/python3.11`). 계획서 기준 3.11~3.13
 
 ## 설치
@@ -29,8 +30,9 @@
 
 ```bash
 .venv/bin/python scripts/demo.py --text "3층 버튼을 눌러줘"                 # 기준 위치
-.venv/bin/python scripts/demo.py --text "4층으로 가자" --seed 5001          # 부록 E 변화 조건 규칙으로 만든 장면
-.venv/bin/python scripts/demo.py --text "3층 누르지 마"                     # 움직이지 않고 '대기합니다'
+.venv/bin/python scripts/demo.py --text "4층으로 가자" --seed 5001          # 부록 E 변화 조건 규칙으로 만든 장면(이 장면은 3·5층이 팔 베이스에 가려 v1이 못 읽는다)
+.venv/bin/python scripts/demo.py --text "3층 누르지 마"                     # 움직이지 않고 '누르지 않고 대기합니다'
+.venv/bin/python scripts/demo.py --v2 --text "엘리베이터 5층을 선택해 줘" --seed 4024   # v2: 가려진 5층을 wrist로 확인하고 누름
 .venv/bin/python scripts/demo.py --text "3층 눌러줘" --record out/demo.mp4   # 실행하며 mp4로 저장
 .venv/bin/python scripts/demo.py                                            # 문장을 입력받는다(빈 줄이면 끝)
 ```
@@ -44,15 +46,19 @@
 [판단] 해석 PRESS(3) → 행동 PRESS, 보이는 층 [1, 2, 3, 4, 5, 6], 해석 0.15 ms, 인식 182 ms, 작업 9.88 s(시뮬레이션)
 ```
 
+해석·인식 시간은 프로세스 첫 호출 값이라 길게 나온다(인식은 두 번째 호출부터 약 100 ms, 공식 중앙값 102 ms).
+
 ## 테스트
 
 ```bash
-.venv/bin/python -m pytest          # 단계 0~5 통과 기준 (약 30초)
+.venv/bin/python -m pytest          # 단계 0~5 통과 기준과 v2 테스트 (57개, 약 30초)
 ```
 
 ## 평가 재현
 
-공식 조건은 `data/eval_protocol.json`에 있다. 결과 폴더가 이미 있으면 `eval.py`는 덮어쓰지 않고 멈추므로, 다시 실행할 때는 `--out`으로 새 폴더를 준다.
+공식 조건은 `data/eval_protocol.json`에 있다. 결과 폴더가 이미 있으면 `eval.py official|baseline|supplementary`는 덮어쓰지 않고 멈추므로, 다시 실행할 때는 `--out`으로 새 폴더를 준다.
+아래 중 `sysinfo.py`, `eval.py nlu`(dev.csv·nlu_summary.json), `eval.py summary`, `record.py`(영상·목록)는 커밋된 파일을 덮어쓴다. 원본을 보존하려면 복제본에서 실행한다.
+v2 결과를 커밋된 값과 비교하려면 `.venv/bin/python experiments/v2/verify_same.py`(결과 파일을 쓰지 않음)를 쓴다.
 
 ```bash
 .venv/bin/python scripts/sysinfo.py                                  # results/sysinfo.json

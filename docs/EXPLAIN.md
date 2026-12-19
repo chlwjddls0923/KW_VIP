@@ -14,7 +14,7 @@
 | 주요 패키지 | mujoco 4.0.1, kiwipiepy 0.24.1 (kiwipiepy_model 0.24.0), numpy 2.4.6, scipy 1.17.1, pillow 13.0.0 |
 | 렌더링 설정 | `MUJOCO_GL`을 설정하지 않는다(macOS 기본 백엔드). 창을 띄우는 viewer는 쓰지 않는다 |
 
-**macOS 깊이 정밀도 경고.** 깊이 영상을 렌더링할 때마다 MuJoCo가 다음 경고를 낸다(`MUJOCO_LOG.TXT`에도 남는다).
+**macOS 깊이 정밀도 경고.** 프로세스에서 처음 깊이 영상을 렌더링할 때 MuJoCo가 다음 경고를 한 번 낸다(`MUJOCO_LOG.TXT`에도 남는다).
 
 ```
 ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
@@ -27,12 +27,12 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 |---|---|---|
 | 라벨 중심 위치 오차 | 중앙값 0.46 mm, 최대 1.28 mm | 중앙값 ≤ 2 mm, 최대 ≤ 5 mm |
 | 패널 법선 오차 | 최대 0.013° | ≤ 1° |
-| 높이 0.90 m 이상 버튼 검출 | 222/222 | ≥ 98% |
+| 높이 0.90 m 이상 버튼 검출 | 222/222 (0.90 m 미만은 13/18, 낮은 버튼 가림 때문. 3절 끝) | ≥ 98% (0.90 m 이상만) |
 | 오독 | 받아들인 판독 235개 중 0건 | 0건 |
 
 ## 1. 전체 흐름
 
-`src/assist/pipeline.py`의 `Assistant.run` ([pipeline.py:59](../src/assist/pipeline.py#L59))이 명령 하나를 처리한다.
+`src/assist/pipeline.py`의 `Assistant.run` ([pipeline.py:60](../src/assist/pipeline.py#L60))이 명령 하나를 처리한다.
 
 1. 관찰 자세에서 시작한다. 팔 관절 [0, 0, −1.6, 0, 0, 0] (`scene.py`의 `Q_OBSERVE`).
 2. 텍스트를 해석한다: `nlu.parse` → PRESS(n) / WAIT / REJECT / CLARIFY. PRESS가 아니면 움직이지 않고 메시지를 낸다.
@@ -51,15 +51,15 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 | 카메라 내부·외부 파라미터 | 세로 화각 fovy(72°), 해상도, 카메라 위치·자세(`cam_xpos`, `cam_xmat`) | [camera.py:11](../src/assist/camera.py#L11) `Frame` |
 | 숫자 템플릿 | 패널에 쓰인 숫자 그림(장면을 만들 때 그린 PNG)에서 만든 32×32 회색 템플릿 | [perception.py:43](../src/assist/perception.py#L43) `make_template` |
 
-- 인식과 제어의 입력으로 시뮬레이터 정답(버튼 body 위치, 층 이름, slide 값, segmentation 렌더)을 쓰지 않는다. 정답(`Scene.truth()`, [scene.py:220](../src/assist/scene.py#L220))은 채점과 테스트에만 쓴다.
+- 인식과 제어의 입력으로 시뮬레이터 정답(버튼 body 위치, 층 이름, slide 값, segmentation 렌더)을 쓰지 않는다. 정답(`Scene.truth()`, [scene.py:227](../src/assist/scene.py#L227))은 채점과 테스트에만 쓴다.
 - 인식 순서는 [perception.py:91](../src/assist/perception.py#L91) `detect`에 있다.
   1. 파란 버튼 색(HSV)으로 분할하고, 팽창한 뒤 연결 성분으로 나눈다.
-  2. 성분 안의 밝고 채도 낮은 영역을 숫자 라벨로 본다.
+  2. 성분 안에서 파랗지 않고 채도가 낮은 영역(흰 바탕과 검은 숫자 모두)을 숫자 라벨로 본다.
   3. 라벨 픽셀을 깊이로 3D 점으로 바꾸고, 모든 라벨 점으로 평면을 맞춰 패널 법선을 구한다(SVD).
   4. 라벨마다 3D 중심과 크기를 구한다.
   5. 라벨을 정면에서 본 모양의 32×32 패치로 펴서 템플릿과 ZNCC로 비교한다. 점수 ≥ 0.5이고 2위와의 차이 ≥ 0.03일 때만 받아들인다.
 - 출력은 버튼마다 `{floor, score, margin, center, normal}`이다. 이 중 `center`(라벨 앞면 중심)와 `normal`(패널 법선)이 동작의 목표가 된다.
-- 팔은 관절을 측정해 되먹임하지 않는다. 목표 궤적은 기구학으로만 만들고 위치 제어 액추에이터의 ctrl로 보낸다(5절).
+- v1(main)은 관절을 측정해 되먹임하지 않는다. 목표 궤적은 기구학으로만 만들고 위치 제어 액추에이터의 ctrl로 보낸다(4절). v2는 여기에 측정 관절각으로 적분 보상을 더한다(7절).
 
 ## 3. 텍스트는 동작에 어떻게 영향을 주는가
 
@@ -80,7 +80,7 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 6. **판정** ([nlu.py:363](../src/assist/nlu.py#L363)): 점수와 층 후보로 PRESS(n) / WAIT / REJECT / CLARIFY를 정한다.
 7. **층 확인** `ground` ([nlu.py:381](../src/assist/nlu.py#L381)): PRESS(n)의 n이 인식된 층 목록에 없으면 REJECT로 바꾼다.
 
-텍스트가 바꾸는 것은 **움직일지 말지와 어느 버튼을 목표로 할지**다. 목표 층 n이 정해지면 인식 결과에서 n층 라벨의 중심과 법선을 골라 동작에 넘긴다([pipeline.py:94](../src/assist/pipeline.py#L94)).
+텍스트가 바꾸는 것은 **움직일지 말지와 어느 버튼을 목표로 할지**다. 목표 층 n이 정해지면 인식 결과에서 n층 라벨의 중심과 법선을 골라 동작에 넘긴다([pipeline.py:95](../src/assist/pipeline.py#L95)).
 같은 작업의 다른 표현 예: '3층 버튼을 눌러줘', '엘리베이터 3층을 선택해 줘', '3층으로 가자', '삼층 좀 눌러 줄래?'는 모두 PRESS(3)이다.
 정해 둔 관절 궤적을 재생하지 않는다. 궤적은 매번 인식한 위치로 IK를 풀어 만든다.
 
@@ -113,37 +113,39 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 
 - holdout '3층 누를까 말까'는 기대가 CLARIFY인데 결과가 REJECT였다. '말'이 '말다'(그만두다)로 쓰였지만 사전에 없는 동사로 처리되어 OTHER 점수가 더 커졌다. 팔은 움직이지 않는다.
 - '기다렸다가 3층 눌러'는 PRESS(3)이고, 기다리지 않고 바로 누른다. '-다가'처럼 순서를 나타내는 표현은 처리하지 않는다.
-- 인식은 head 카메라에서 팔 베이스에 가려지는 낮은 버튼(약 0.86 m 아래)을 놓칠 수 있다. 이때는 '보이지 않아 수행할 수 없습니다'라고 하고 움직이지 않는다(추가 시험 SV024, 목표 높이 0.83 m).
-- 관찰 자세에서 높이 약 0.84 m 버튼은 팔 베이스(link1)가 파란 고리 아래쪽을 일부 가려 고리가 끊기고, 구멍 채우기가 실패해 라벨 픽셀이 기준(25 px)에 못 미쳐 미검출될 수 있다. SV024(4·5층 미검출, 목표 5층 실패), SV060·SV094(5층 미검출, 목표 층이 아니어서 시행은 성공). link1을 투명하게 하면 모두 검출됐다([results/diag/SV024.md](../results/diag/SV024.md)).
+- 인식(v1)은 head 카메라에서 팔 베이스(link1)에 일부 가려지는 낮은 버튼을 놓칠 수 있다. 이때는 '보이지 않아 수행할 수 없습니다'라고 하고 움직이지 않는다(추가 시험 SV024, 목표 높이 0.835 m).
+- 원인: link1이 파란 고리 아래쪽을 일부 가려 고리가 끊기고, 구멍 채우기가 실패해 라벨 픽셀이 기준(25 px)에 못 미친다. link1을 투명하게 하면 모두 검출됐다([results/diag/SV024.md](../results/diag/SV024.md)).
+- 놓친 높이(라벨 중심, 실제 기록): 추가 200회는 14장면 20라벨, 0.835~0.874 m. v2 평가 1차 조건(v1 코드)은 27장면, 0.833~0.888 m(패널이 팔 쪽으로 4.3 cm 다가온 WL066), 2차 조건은 25장면, 0.832~0.874 m. 화면에서 link1과 겹치는 가로 위치일 때만 빠지고, 패널이 팔 쪽으로 다가올수록(dy > 0) 더 높은 버튼까지 빠진다. dy 0 격자(가림 지도)에서는 0.87 m 이상이 모두 검출됐다([results/diag/occlusion_map/README.md](../results/diag/occlusion_map/README.md)).
+- v2(브랜치 `v2/teammate-ideas`)는 이 버튼을 패널 격자로 추정하고 wrist 카메라로 읽어 누른다(7절).
 
 ## 4. 출력은 어떤 관절 명령으로 바뀌는가
 
-인식 결과의 라벨 중심 c와 법선 n(패널 바깥 방향)을 [motion.py:86](../src/assist/motion.py#L86) `plan_press`가 받는다.
+인식 결과의 라벨 중심 c와 법선 n(패널 바깥 방향)을 [motion.py:104](../src/assist/motion.py#L104) `plan_press`가 받는다.
 
 | 단계 | 목표 | 코드 |
 |---|---|---|
 | 접근 자세 | ee_site = c + (0.08 + 0.012) n, 도구 축 z = −n (버튼 앞 8 cm. 0.012는 손목 캡슐 앞끝이 ee_site보다 12 mm 앞이기 때문) | `plan_press` |
 | 누름 자세 | ee_site = c + (0.012 − 0.025) n (라벨 면보다 25 mm 깊이까지 명령. 실제로는 15 mm 끝까지 눌린다) | `plan_press` |
 | IK | 관절 한계를 bounds로 넣은 최소자승. 잔차 = [위치 오차 × 100, 0.05 × (도구 축 − z), 0.002 × (q − 시작 자세)]. 위치를 우선하고 방향은 되는 만큼만 맞춘다(수직으로 맞추면 joint5가 한계에 걸린다) | [ik.py:50](../src/assist/ik.py#L50) `IK.solve` |
-| 관찰 → 접근 | 관절 공간 5차 보간 2.0초, 0.2초 대기 | [motion.py:67](../src/assist/motion.py#L67) `move_joint` |
-| 접근 → 누름 | 법선 방향 직선, 0.03 m/s. 0.02초마다 직전 해에서 IK를 다시 풀어 다음 목표 관절각을 만든다. 끝에서 0.4초 유지 | [motion.py:75](../src/assist/motion.py#L75) `move_line` |
-| 후퇴 → 관찰 | 직선 0.06 m/s로 접근 위치까지, 이어서 관찰 자세로 2.0초 보간 | [motion.py:104](../src/assist/motion.py#L104) `execute_press` |
-| 관절 명령 | 0.02초마다 목표 관절각 6개를 `data.ctrl`에 쓰고 시뮬레이션을 10스텝(0.002초 × 10) 진행한다. 액추에이터는 위치 제어라 ctrl = 목표 관절각(rad)이다 | [motion.py:51](../src/assist/motion.py#L51) `tick` |
+| 관찰 → 접근 | 관절 공간 5차 보간 2.0초, 0.2초 대기 | [motion.py:79](../src/assist/motion.py#L79) `move_joint` |
+| 접근 → 누름 | 법선 방향 직선, 0.03 m/s. 0.02초마다 직전 해에서 IK를 다시 풀어 다음 목표 관절각을 만든다. 끝에서 0.4초 유지 | [motion.py:87](../src/assist/motion.py#L87) `move_line` |
+| 후퇴 → 관찰 | 직선 0.06 m/s로 접근 위치까지, 이어서 관찰 자세로 2.0초 보간 | [motion.py:121](../src/assist/motion.py#L121) `execute_press` |
+| 관절 명령 | 0.02초마다 목표 관절각 6개를 `data.ctrl`에 쓰고 시뮬레이션을 10스텝(0.002초 × 10) 진행한다. 액추에이터는 위치 제어라 ctrl = 목표 관절각(rad)이다 | [motion.py:58](../src/assist/motion.py#L58) `tick` |
 
 - 보간과 직선 이동은 측정 관절각이 아니라 직전에 보낸 ctrl 목표에서 시작한다. 측정값으로 계산한 IK 증분을 바로 적분하면 손끝이 진동하거나 발산했기 때문이다(계획서 3절).
 - 시행 중에 qpos를 직접 대입하지 않는다. 버튼은 물리 접촉으로 눌린다. 손목 캡슐 `wrist_collider`가 버튼 원기둥에 닿아 slide 관절이 밀린다.
 
 ## 5. 성공률은 어떻게 계산했는가
 
-1. **조건 고정**: 공식 20회의 시드와 조건(패널 이동·회전·조명·숫자 배치·목표 층·문장)을 `data/eval_protocol.json`에 적고 커밋한 뒤 실행했다. 조건은 `numpy.random.default_rng(seed)`에서 정해진 순서로 뽑는다([protocol.py:61](../src/assist/protocol.py#L61), [protocol.py:71](../src/assist/protocol.py#L71)).
-2. **판정** ([protocol.py:115](../src/assist/protocol.py#L115) `judge`):
+1. **조건 고정**: 공식 20회의 시드와 조건(패널 이동·회전·조명·숫자 배치·목표 층·문장)을 `data/eval_protocol.json`에 적고 커밋한 뒤 실행했다. 조건은 `numpy.random.default_rng(seed)`에서 정해진 순서로 뽑는다([protocol.py:60](../src/assist/protocol.py#L60), [protocol.py:70](../src/assist/protocol.py#L70)).
+2. **판정** ([protocol.py:114](../src/assist/protocol.py#L114) `judge`):
    - 누르기 시행은 시뮬레이션 30초 안에 목표 버튼 slide 최댓값 ≥ 10 mm이고, 다른 버튼이 모두 < 10 mm일 때 성공이다. 손끝이 가까이 간 것은 성공이 아니다.
    - 움직이면 안 되는 시행은 팔 관절 최대 변화 < 0.02 rad, 모든 버튼 < 1 mm이고 행동 분류가 기대와 같을 때 성공이다.
-   - 움직이지 않는 판단 뒤에도 시뮬레이션을 1초 더 진행해 기록한다. 판단 직후 바로 끝내면 정지 판정이 측정 시간 0으로 이루어지기 때문이다([pipeline.py:53](../src/assist/pipeline.py#L53)).
-   - slide와 관절 변화는 시뮬레이션 스텝마다 기록한다(`Assistant._monitor`, [pipeline.py:35](../src/assist/pipeline.py#L35)). 채점 전용이다.
+   - 움직이지 않는 판단 뒤에도 시뮬레이션을 1초 더 진행해 기록한다. 판단 직후 바로 끝내면 정지 판정이 측정 시간 0으로 이루어지기 때문이다([pipeline.py:54](../src/assist/pipeline.py#L54)).
+   - slide와 관절 변화는 시뮬레이션 스텝마다 기록한다(`Assistant._monitor`, [pipeline.py:36](../src/assist/pipeline.py#L36)). 채점 전용이다.
 3. **실패 유형**: 위에서부터 먼저 해당하는 것으로 분류한다. 실행 예외 / 명령 해석 / 인식 미검출 / 다른 버튼 누름 / IK 도달 불가 / 접촉 10 mm 미달 / 시간 초과.
-4. **기록**: 실패한 시행을 빼지 않고 모든 시행을 `trials.csv`에 한 줄씩 남긴다([pipeline.py:164](../src/assist/pipeline.py#L164) `run_trial`).
-5. **집계**: 성공 횟수 / 시행 횟수와 Wilson 95% 구간([protocol.py:144](../src/assist/protocol.py#L144)), 일반화 격차(기본 − 변화, %p)를 계산한다. `scripts/eval.py summary`가 `results/summary.md`를 만든다.
+4. **기록**: 실패한 시행을 빼지 않고 모든 시행을 `trials.csv`에 한 줄씩 남긴다([pipeline.py:175](../src/assist/pipeline.py#L175) `run_trial`).
+5. **집계**: 성공 횟수 / 시행 횟수와 Wilson 95% 구간([protocol.py:143](../src/assist/protocol.py#L143)), 일반화 격차(기본 − 변화, %p)를 계산한다. `scripts/eval.py summary`가 `results/summary.md`를 만든다.
 6. **재현 확인**: 같은 조건으로 다시 실행한 `results/rerun/`과 `results/official_run2/`의 success 열이 `official_run1`과 25/25 같았다.
 
 | 결과 (official_run1) | 값 |
@@ -160,10 +162,10 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 `scripts/record.py --trial ID`가 평가 시행을 같은 시드·조건으로 다시 실행하며 녹화했다(`results/video/`, 목록 `results/video/index.md`).
 녹화하는 동안의 결과(success, 실패 유형, 목표 변위)는 8개 모두 평가 때의 `trials.csv`와 같았다.
 
-화면 구성은 다음과 같다. 글자는 영문이다(한글 글꼴 파일이 프로젝트 폴더 밖에 있어 쓰지 않았다).
+화면 구성은 다음과 같다. 아래 8개 영상의 글자는 영문이다. v2 브랜치의 녹화 코드는 한글 글꼴(시스템 글꼴을 읽기만 함)이 있으면 명령 원문과 안내를 한글로 넣는다(`results/v2/video/`).
 - 왼쪽: 전체 뷰
 - 오른쪽: head 카메라. 검출한 버튼에 원을 그리고, 목표는 노란색으로 표시한다. 오른쪽 위에 패널 주변을 2배로 확대한 화면이 있다.
-- 확대 화면은 검출된 층들의 평균 위치를 가운데로 원본(1280×960)에서 300×240을 잘라낸 표시용이다. 그 경계는 카메라 화면 경계가 아니다(SV024에서는 5층 버튼 아래쪽이 이 경계에 걸려 잘려 보인다).
+- 확대 화면은 검출된 층들의 평균 위치를 가운데로 원본(1280×960)에서 300×240을 잘라낸 표시용이다(검출이 없으면 고정 중심). 그 경계는 카메라 화면 경계가 아니다. SV024에서 5층 버튼 아래쪽이 끊겨 보이는 것은 대부분 확대 화면 아래 가장자리에 걸린 link1(빨간 원통) 때문이고, 경계가 직접 자르는 부분은 2~8 px다.
 - 아래: 명령(영문 풀이), 판단, 목표 버튼 변위, 경과 시간(시뮬레이션)
 
 | 파일 | 시행 | 시드 | 조건 (패널 이동 dx, dy, dz cm / 회전 / 조명 / 숫자 배치) | 명령 | 결과 | 실패 유형 |
@@ -174,9 +176,27 @@ macOS의 OpenGL에 `ARB_clip_control` 확장이 없어 깊이 정밀도가 제�
 | `C03_success.mp4` | 명령 점검 C03 대기 | - | 기준 위치 | 버튼은 누르지 말고 대기해 | 성공(WAIT, 움직이지 않음) | - |
 | `C04_success.mp4` | 명령 점검 C04 금지 | - | 기준 위치 | 3층 누르지 마 | 성공(WAIT, 움직이지 않음) | - |
 | `C05_success.mp4` | 명령 점검 C05 불가능 | - | 기준 위치 | 현재 장면에 없는 7층 버튼을 눌러줘 | 성공(REJECT, 수행 불가 알림) | - |
-| `SV024_fail_not_detected_seed4024.mp4` | **추가 변화 SV024 (공식 20회 밖)** | 4024 | (+0.3, −1.6, −9.5) / +6.1° / 0.88배 / 453621 | 엘리베이터 5층을 선택해 줘 | 실패(REJECT, 움직이지 않음) | 인식 미검출: 목표 5층 버튼(높이 0.83 m)이 팔 베이스에 가려 검출되지 않음 |
-| `FB03_baseline_fail_under_10mm_seed1003.mp4` | **기준선 FB03 (비교용 보조 영상)** | 1003 | (−1.9, −1.5, −0.0) / 0° / 1.0 / 123456 | 6층 좀 눌러 줄래? | 실패, 7.0 mm | 접촉 10 mm 미달: 인식 없이 기준 위치 좌표로 눌러 패널이 1.5 cm 멀어진 만큼 덜 눌림 |
+| `SV024_fail_not_detected_seed4024.mp4` | **추가 변화 SV024 (공식 20회 밖)** | 4024 | (+0.3, −1.6, −9.5) / +6.1° / 0.88배 / 453621 | 엘리베이터 5층을 선택해 줘 | 실패(REJECT, 움직이지 않음) | 인식 미검출: 목표 5층 버튼(높이 0.835 m)의 파란 고리 아래쪽을 팔 베이스가 일부 가려 라벨이 기준에 못 미침 |
+| `FB03_baseline_fail_under_10mm_seed1003.mp4` | **기준선 FB03 (비교용 보조 영상)** | 1003 | (−1.9, −1.5, −0.0) / 0° / 1.0 / 123456 | 6층 좀 눌러 줄래? | 실패, 7.0 mm | 접촉 10 mm 미달: 인식 없이 기준 위치 좌표로 눌러, 패널이 카메라 반대쪽으로 1.5 cm 멀어진(dy −1.5 cm) 만큼 덜 눌림 |
 
 - 공식 20회에는 실패가 없었다. 그래서 실패 영상은 추가 200회에서 실제로 실패한 SV024를 같은 시드·조건으로 녹화했다. 영상 안에도 'Outside the official 20 trials'라고 표시했다.
 - FB03은 고정 좌표 기준선의 실패이고, 본 방법과 비교하기 위한 보조 영상이다. 같은 조건(B03)에서 본 방법은 15.5 mm로 성공했다.
 - 일부러 조준 오차를 넣어 실패를 만들지 않았다.
+
+## 7. v2 (브랜치 `v2/teammate-ideas`, 팀원 구현에서 가져온 보완)
+
+v1(위 1~6절)은 그대로 두고, 같은 저장소에 v2 파이프라인을 더했다(`src/assist/pipeline_v2.py`, 실행: `scripts/demo.py --v2`). 결과와 주의점은 `results/v2/README.md`에 있다.
+
+| 단계 | v1 | v2에서 바뀐 것 |
+|---|---|---|
+| 관측 | head RGB-D | head RGB-D + 접근 자세에서 wrist RGB-D(원본 모델의 `wrist_rgb`) |
+| 인식 | 전역 SVD 평면, 같은 숫자는 점수 높은 것 | RANSAC 평면(패널 밖 가짜 후보에 강함), 숫자 1:1 할당. 읽지 못한 칸은 패널 격자(2×3 설계 배치)로 위치를 추정하고 wrist로 숫자를 확인 |
+| 해석 | 규칙(kiwipiepy) | 같음. 행동마다 사유 코드를 붙여 안내 문장을 만든다 |
+| 관절 명령 | IK가 ee_site를 맞춤, ctrl = 목표 관절각 | IK가 손목 캡슐 끝을 맞춤. ctrl = 목표 관절각 + 적분 보상(측정 관절각과의 차이를 8/s로 적분, ±0.1 rad) |
+| 안전 | 손목 캡슐·손가락 패드만 충돌 | 팔 전체 충돌. 움직이기 전에 경로를 검사(인식한 패널 평면·휠체어·탁자와 5 mm)하고 막히면 15 cm 후퇴 경유점 1회, 그래도 막히면 움직이지 않음 |
+| 확인 | - | head가 읽은 숫자와 wrist가 읽은 숫자가 다르면 누르지 않고 돌아온다 |
+
+- 사전 정보가 늘었다: 패널 설계의 버튼 배치(2열 3행, 가로 14 cm·세로 10 cm)와 패널에 쓰인 숫자 목록. 어느 칸이 몇 층인지는 wrist로 읽는다.
+- 설계 선택: head가 목표 층을 못 읽었지만 패널에 쓰인 층이면 가까이 가서 확인한다. 끝내 못 찾으면 '수행 불가'로 답하지만, 그 전에 팔이 접근했다가 돌아온다. 패널에 없는 층(7층 등)은 움직이지 않는다.
+- 성공 판정은 v1과 같다. 새 시드로 사전 등록한 평가 두 번에서 v2는 255/255, 255/255(v1은 247/255, 246/255)였다.
+

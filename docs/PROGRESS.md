@@ -3,7 +3,7 @@
 계획서: `생활보조로봇_ClaudeCode_계획프롬프트.md` (이 파일만 보고 이어받을 수 있게 쓴다)
 
 ## 고정 사항
-- 실행 PC: Mac mini (Apple M4, 16 GB, 10코어), macOS 26.7.1, GPU 없음
+- 실행 PC: Mac mini (Apple M4, 16 GB, 10코어), macOS 26.7.1, 별도 GPU 없음(렌더링만 칩 내장 GPU의 OpenGL)
 - Python 3.11.13, 가상환경 `.venv` (Homebrew python3.11로 생성. 3.14는 쓰지 않음)
 - 성공 기준 변위 10 mm. 팀명·팀원 [ ], 발표·제출일 [ ]
 - macOS: MUJOCO_GL 설정 안 함, viewer 쓰지 않음. 원격 설정은 바꾸지 않음. push는 사용자가 지시한 조건에서만 한다(원격 origin = GitHub 공개 저장소, 2026-11-24 확인)
@@ -87,7 +87,7 @@
 - `scripts/sysinfo.py` → `results/sysinfo.json`
 - 공식 `results/official_run1/`(1회 실행): 25/25. 기본 10/10, 변화 10/10, 점검 5/5. t_press 중앙값 5.45 s, t_task 9.87 s. V02는 목표 변위 13.7 mm(다른 시행 약 15 mm)
 - 재현 `results/rerun/`: success 열 25/25 일치. 첫 실행 때 `--out`의 상대 경로 때문에 마지막 출력 줄에서 오류가 났다(결과 파일 25행과 run_info는 모두 기록됨). `--out`을 절대 경로로 바꾸게 고쳤고 재현 결과는 그대로 썼다
-- 기준선 `results/baseline_run1/`: 6/20 (기본 6/10, 변화 0/10). 실패 14건 모두 '접촉 10 mm 미달'
+- 기준선 `results/baseline_run1/`: 6/20 (기본 6/10, 변화 0/10). 실패 14건은 분류상 모두 '접촉 10 mm 미달'이지만, 목표가 일부 눌린 것은 3건(FB03·04·09)뿐이고 11건은 목표에 닿지 않았다(그중 FV01·03·10은 다른 버튼을 4.9~8.2 mm 밀었다). 원인 분해는 `results/v2/README.md` 3절
 - 추가 `results/supplementary/`: 199/200 (기본 100/100, 변화 99/100). SV024 목표 높이 0.83 m 미검출
 - 해석 `results/nlu/`: dev 78/78(digits_only 22/78, 눌러선 안 되는 문장의 PRESS 0 / 29). holdout은 사용자가 `~/Desktop/mojuco/`에 둔 파일을 사용자 지시로 `data/`에 옮긴 뒤 1회 실행: 29/30(digits_only 12/30), 눌러선 안 되는 문장의 PRESS 0 / 2. 틀린 1건 '3층 누를까 말까'는 기대 CLARIFY, 결과 REJECT(움직이지 않음). 규칙은 고치지 않았다. team 없음
 - 요약: `results/summary.md`, `results/summary.json` (`eval.py summary`로 다시 만든다). 평가 방법에 정지 판단 뒤 1초 기록의 이유를 적었다
