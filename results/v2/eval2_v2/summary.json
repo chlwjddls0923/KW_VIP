@@ -1,0 +1,42 @@
+{
+  "v2_basic": {
+    "n": 50,
+    "success": 50,
+    "failures": {},
+    "arm_contact": 0,
+    "lateral_contact_mm": {
+      "median": 1.4,
+      "max": 6.85
+    }
+  },
+  "v2_variation": {
+    "n": 100,
+    "success": 100,
+    "failures": {},
+    "arm_contact": 0,
+    "lateral_contact_mm": {
+      "median": 1.37,
+      "max": 5.76
+    }
+  },
+  "v2_low": {
+    "n": 100,
+    "success": 100,
+    "failures": {},
+    "arm_contact": 0,
+    "lateral_contact_mm": {
+      "median": 1.36,
+      "max": 10.41
+    }
+  },
+  "check": {
+    "n": 5,
+    "success": 5,
+    "failures": {},
+    "arm_contact": 0,
+    "lateral_contact_mm": {
+      "median": 1.44,
+      "max": 1.44
+    }
+  }
+}
