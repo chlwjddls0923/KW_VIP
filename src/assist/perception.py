@@ -98,13 +98,14 @@ def detect(frame, templates, debug=None):
     grown = ndimage.binary_dilation(blue, iterations=2)
     comp, ncomp = ndimage.label(grown)
     sizes = ndimage.sum_labels(np.ones_like(comp), comp, index=np.arange(1, ncomp + 1))
+    boxes = ndimage.find_objects(comp)                  # 성분별 경계 상자를 한 번에
 
     # 3) 성분 안의 라벨 픽셀
     labels = []
     for k in range(1, ncomp + 1):
         if sizes[k - 1] < MIN_BLUE_PX:
             continue
-        sl = ndimage.find_objects((comp == k).astype(np.int32))[0]
+        sl = boxes[k - 1]
         region = ndimage.binary_fill_holes(comp[sl] == k)
         inner = ndimage.binary_erosion(region, iterations=2)
         cand = inner & ~blue[sl] & (s[sl] < LABEL_S)
@@ -230,18 +231,24 @@ def _fit_plane_ransac(labels, cam_xpos, seed=0):
     return nrm, mean
 
 
-def _label_candidates(frame):
-    """v1의 1~3단계(파란 성분 → 안쪽 라벨 픽셀)를 그대로 쓴다."""
+def blue_mask(frame):
+    """파란 버튼 마스크와 채도 S. v2 head 단계에서 한 번만 계산해 detect_v2와 blue_blobs에 넘긴다."""
     h, s, v = rgb_to_hsv(frame.rgb)
-    blue = (h > BLUE_H[0]) & (h < BLUE_H[1]) & (s > BLUE_S) & (v > BLUE_V)
+    return (h > BLUE_H[0]) & (h < BLUE_H[1]) & (s > BLUE_S) & (v > BLUE_V), s
+
+
+def _label_candidates(frame, blue=None):
+    """v1의 1~3단계(파란 성분 → 안쪽 라벨 픽셀)를 그대로 쓴다. blue = blue_mask(frame) 결과(없으면 계산)."""
+    blue, s = blue if blue is not None else blue_mask(frame)
     grown = ndimage.binary_dilation(blue, iterations=2)
     comp, ncomp = ndimage.label(grown)
     sizes = ndimage.sum_labels(np.ones_like(comp), comp, index=np.arange(1, ncomp + 1))
+    boxes = ndimage.find_objects(comp)
     labels = []
     for k in range(1, ncomp + 1):
         if sizes[k - 1] < MIN_BLUE_PX:
             continue
-        sl = ndimage.find_objects((comp == k).astype(np.int32))[0]
+        sl = boxes[k - 1]
         region = ndimage.binary_fill_holes(comp[sl] == k)
         inner = ndimage.binary_erosion(region, iterations=2)
         cand = inner & ~blue[sl] & (s[sl] < LABEL_S)
@@ -259,11 +266,12 @@ def _label_candidates(frame):
     return labels
 
 
-def detect_v2(frame, templates, debug=None):
-    """v2 검출. 반환 형식은 detect와 같다: [{floor, score, margin, center, normal}]."""
+def detect_v2(frame, templates, debug=None, blue=None):
+    """v2 검출. 반환 형식은 detect와 같다: [{floor, score, margin, center, normal}].
+    blue: blue_mask(frame) 결과를 넘기면 다시 계산하지 않는다."""
     from scipy.optimize import linear_sum_assignment
 
-    labels = _label_candidates(frame)
+    labels = _label_candidates(frame, blue)
     if debug is not None:
         debug.update(labels=labels, results=[], rejected_offplane=0)
     if not labels:
@@ -314,16 +322,19 @@ def detect_v2(frame, templates, debug=None):
     return sorted(results, key=lambda r: r["floor"])
 
 
-def blue_blobs(frame, normal, p0, max_off=0.03):
-    """파란 성분마다 중심 3D 점(라벨을 못 읽어도 버튼이 있다는 증거). 패널 평면에서 3 cm 안인 것만."""
-    h, s, v = rgb_to_hsv(frame.rgb)
-    blue = (h > BLUE_H[0]) & (h < BLUE_H[1]) & (s > BLUE_S) & (v > BLUE_V)
-    comp, ncomp = ndimage.label(blue)
+def blue_blobs(frame, normal, p0, max_off=0.03, blue=None):
+    """파란 성분마다 중심 3D 점(라벨을 못 읽어도 버튼이 있다는 증거). 패널 평면에서 3 cm 안인 것만.
+    blue: blue_mask(frame) 결과를 넘기면 다시 계산하지 않는다."""
+    mask = (blue if blue is not None else blue_mask(frame))[0]
+    comp, _ = ndimage.label(mask)
     out = []
-    for k in range(1, ncomp + 1):
-        vv, uu = np.nonzero(comp == k)
+    for k, sl in enumerate(ndimage.find_objects(comp), start=1):   # 성분마다 경계 상자 안에서만 찾는다
+        if sl is None:
+            continue
+        vv, uu = np.nonzero(comp[sl] == k)
         if len(vv) < MIN_BLUE_PX:
             continue
+        vv, uu = vv + sl[0].start, uu + sl[1].start
         pts = frame.backproject(uu, vv, frame.depth[vv, uu])
         c = np.median(pts, axis=0)
         if abs((c - p0) @ normal) <= max_off:

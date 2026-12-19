@@ -114,7 +114,7 @@ def main(which):
     pair_rows, trial_rows = [], []
     t0 = time.time()
     for i, tr in enumerate(trials):
-        row, rec = run_trial(tr, cache)
+        row, _ = run_trial(tr, cache)
         p = box["current"]
         m = p.m
         diff = [k for k in row if k not in TIME_COLS and str(row[k]) != str(ref[tr.trial_id].get(k))]

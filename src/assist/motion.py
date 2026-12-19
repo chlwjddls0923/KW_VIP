@@ -149,10 +149,3 @@ class Controller:
         self.hold(T_PRESS_HOLD)
         self.move_line(plan["p_press"], plan["p_app"], plan["z_des"], RETREAT_SPEED)
         self.move_joint(q_home, T_TO_OBSERVE)
-
-    def press(self, center, normal, q_home):
-        """IK가 하나라도 1 mm를 넘으면 움직이지 않고 계획만 돌려준다."""
-        plan = self.plan_press(center, normal)
-        if plan["ok"]:
-            self.execute_press(plan, q_home)
-        return plan

@@ -107,7 +107,9 @@ def test_press_20(scene):
         ctl.step_hooks = [on_step]
         ctl.tick_hooks = [on_tick] if has_dist else []
         t = scene.truth()[floor]
-        plan = ctl.press(t["center"], t["normal"], Q_OBSERVE)
+        plan = ctl.plan_press(t["center"], t["normal"])   # IK가 1 mm를 넘으면 움직이지 않는다
+        if plan["ok"]:
+            ctl.execute_press(plan, Q_OBSERVE)
         other = max(v for n, v in peak.items() if n != floor)
         ok = plan["ok"] and peak[floor] >= 0.010 and other < 0.001
         rows.append((seed, floor, peak[floor] * 1000, other * 1000, plan["tilt_deg"]))

@@ -112,8 +112,8 @@ class Recorder:
             st["dets"] = res
             return res
 
-        def detect2(frame, templates, debug=None):
-            res = orig_detect2(frame, templates, debug)
+        def detect2(frame, templates, debug=None, **kw):
+            res = orig_detect2(frame, templates, debug, **kw)
             if frame.depth.shape == (960, 1280):           # head 영상일 때만 표시(wrist는 따로 그림)
                 st["dets"] = res
             return res

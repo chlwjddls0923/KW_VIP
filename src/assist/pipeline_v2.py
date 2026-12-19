@@ -18,8 +18,8 @@ from . import nlu
 from .camera import capture
 from .motion import Controller
 from .panel_grid import empty_slots, fit_grid
-from .perception import blue_blobs, detect_v2
-from .pipeline import STILL_HOLD_S, Assistant
+from .perception import blue_blobs, blue_mask, detect_v2
+from .pipeline import Assistant
 from .planning import PathChecker
 from .reasons import explain, message_ko
 from .scene import Q_OBSERVE
@@ -113,10 +113,11 @@ class AssistantV2(Assistant):
         # 2) head 인식 + 격자
         t = time.perf_counter()
         frame = capture(sc.renderer, sc.model, d)
-        dets = detect_v2(frame, self.templates)
+        blue = blue_mask(frame)                              # 파란 마스크는 한 번만 계산
+        dets = detect_v2(frame, self.templates, blue=blue)
         grid = None
         if dets:
-            grid = fit_grid(dets, blue_blobs(frame, dets[0]["normal"], dets[0]["center"]))
+            grid = fit_grid(dets, blue_blobs(frame, dets[0]["normal"], dets[0]["center"], blue=blue))
         out["t_perception_ms"] = (time.perf_counter() - t) * 1000
         out["grid_ok"] = grid is not None
         targets = {r["floor"]: (r["center"], r["normal"]) for r in dets}
@@ -205,5 +206,3 @@ class AssistantV2(Assistant):
         out["messages"].append(msg)
         return out
 
-
-__all__ = ["AssistantV2", "STILL_HOLD_S"]

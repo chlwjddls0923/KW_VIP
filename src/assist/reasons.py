@@ -29,7 +29,6 @@ MESSAGES = {
 }
 
 _NEG_KINDS = {"press_neg", "other_neg"}
-_ACT_KINDS = {"press", "go"}
 
 
 def explain(parsed, action, floor=None, stage="nlu"):

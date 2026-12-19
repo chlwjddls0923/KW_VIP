@@ -84,14 +84,12 @@ def _lookat_xyaxes(pos, target, up=(0.0, 0.0, 1.0)):
     return np.concatenate([x, y])
 
 
-def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+def build_scene(layout=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
     """원본을 읽어 수정 장면 XML과 숫자 PNG를 out_dir에 만든다. 반환: (xml 경로, 사용한 layout).
     arm_collision=True (v2 작업 9): base_link 아래 팔 geom 전체를 팔 그룹(contype 2, conaffinity 1)으로 두어
     환경(1/1)과 충돌하게 한다. 팔끼리는 충돌하지 않는다(팀원 elevbot M4와 같은 방식)."""
-    if layout is not None and shuffle_seed is not None:
-        raise ValueError("layout과 shuffle_seed는 함께 줄 수 없다")
     if layout is None:
-        layout = shuffled_layout(shuffle_seed) if shuffle_seed is not None else default_layout()
+        layout = default_layout()
     layout = {int(n): (float(x), float(z)) for n, (x, z) in layout.items()}
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -160,8 +158,8 @@ def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=B
 class Scene:
     """수정 장면 하나. reset으로 패널 위치·회전·조명을 바꾸고 팔을 관찰 자세로 둔다."""
 
-    def __init__(self, layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
-        self.xml_path, self.layout = build_scene(layout, shuffle_seed, radius, out_dir, arm_collision)
+    def __init__(self, layout=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+        self.xml_path, self.layout = build_scene(layout, radius, out_dir, arm_collision)
         self.arm_collision = arm_collision
         self.radius = radius
         self.model = mujoco.MjModel.from_xml_path(str(self.xml_path))
@@ -170,7 +168,6 @@ class Scene:
         self.floors = tuple(sorted(self.layout))
         self.panel_id = m.body("elevator_panel").id
         self.arm_qadr = np.array([m.joint(j).qposadr[0] for j in ARM_JOINTS])
-        self.arm_dadr = np.array([m.joint(j).dofadr[0] for j in ARM_JOINTS])
         self.arm_act = np.array([m.actuator(a).id for a in ARM_ACTUATORS])
         self.grip_act = m.actuator("gripper").id
         self.slide_qadr = {n: m.joint(f"button_{n}_slide").qposadr[0] for n in self.floors}
@@ -180,7 +177,6 @@ class Scene:
         self._light0 = m.light_diffuse.copy()
         self._head_diffuse0 = m.vis.headlight.diffuse.copy()
         self._head_ambient0 = m.vis.headlight.ambient.copy()
-        self.conditions = {}
         self._renderer = None
 
     # ---- 렌더러 (장면마다 하나, 다시 만들 때 close) ----
@@ -217,7 +213,6 @@ class Scene:
         mujoco.mj_forward(m, d)
         for _ in range(int(round(SETTLE_S / m.opt.timestep))):
             mujoco.mj_step(m, d)
-        self.conditions = {"dpos": tuple(float(v) for v in dpos), "yaw_deg": float(yaw_deg), "light": float(light)}
 
     # ---- 상태 읽기 ----
     def arm_q(self):

@@ -2,7 +2,7 @@
 
 조건 값은 시드에서 정해진 순서로 뽑는다. 판정은 시뮬레이터 신호(slide, 관절각)를 쓰며 채점 전용이다.
 """
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 
 import numpy as np
 
@@ -22,9 +22,8 @@ CHECKS = (
     ("C04", "3층 누르지 마", "WAIT", None),
     ("C05", "현재 장면에 없는 7층 버튼을 눌러줘", "REJECT", None),
 )
-# 실패 유형 (위에서부터 먼저 해당하는 것)
-PRESS_FAILURES = ("exception", "nlu", "not_detected", "wrong_button", "ik_unreachable", "under_10mm", "timeout")
-STILL_FAILURES = ("nlu", "moved")
+# 실패 유형 이름. judge는 누르기 시행에서 exception → nlu → not_detected → wrong_button → ik_unreachable
+# → under_10mm → timeout, 움직이면 안 되는 시행에서 nlu → moved 순서로 먼저 해당하는 것을 고른다.
 FAILURE_KO = {"exception": "실행 예외", "nlu": "명령 해석", "not_detected": "인식 미검출", "wrong_button": "다른 버튼 누름",
               "ik_unreachable": "IK 도달 불가", "under_10mm": "접촉 10 mm 미달", "timeout": "시간 초과",
               "moved": "움직임 발생"}
