@@ -154,7 +154,7 @@ README의 명령을 그대로 실행했다.
 - 하지 않은 것
   - '누르고 와'('오'를 점수 없는 용언으로): '누르고 오지 마'를 PRESS로 만들 위험이 있어 판단으로 뺐다.
   - 상대 층·최고층·나열·이중 부정: 한두 줄로 고칠 수 없어 뺐다.
-- adv_dev 파일은 `git show exp/llm-fallback:data/commands_adv_dev.tsv`로 읽었다. 이 브랜치의 data/에는 넣지 않았다.
+- adv_dev 파일은 `git show exp/llm-fallback:data/commands_adv_dev.tsv`로 읽었다. 이 브랜치의 data/에는 넣지 않았다. [정정 2026-12-20] v2 병합으로 이 파일이 main의 data/에도 들어왔다(v2 문장 겹침 검사용).
 - 결과: 그 브랜치의 `results/explore_rule_v2/README.md`(첫 줄 '사후 탐색, 병합하지 않음').
 
 ## 사후 탐색 → 발표 자료 (04:14)

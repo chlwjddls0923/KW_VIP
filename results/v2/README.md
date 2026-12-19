@@ -1,6 +1,6 @@
 # v2 결과: 팀원 구현(elevbot)에서 가져온 보완
 
-브랜치 `v2/teammate-ideas`. 계획과 규칙은 `experiments/v2/PLAN.md`에 있다. main의 v1 공식 결과는 바꾸지 않았다.
+브랜치 `v2/teammate-ideas`에서 만들었고 2026-12-20 main에 병합했다. 계획과 규칙은 `experiments/v2/PLAN.md`에 있다. main의 v1 공식 결과는 바꾸지 않았다.
 실행 기기는 v1과 같은 Mac mini(M4)이고, 같은 시드로 v1 코드를 다시 돌리면 v1 결과 245행이 모두 같았다.
 
 ## 1. 한눈에

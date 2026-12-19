@@ -9,7 +9,7 @@
 - 원본 모델 대비 바꾼 것: `docs/MODEL_CHANGES.md`
 - 평가 결과: `results/summary.md`, 영상: `results/video/`(목록 `results/video/index.md`)
 - 진행 기록: `docs/PROGRESS.md`
-- v2(이 브랜치, 팀원 구현에서 가져온 보완): `results/v2/README.md`, 동작 설명은 `docs/EXPLAIN.md` 7절
+- v2(팀원 구현에서 가져온 보완, 2026-12-20 main에 병합, 실행은 `scripts/demo.py --v2`): `results/v2/README.md`, 동작 설명은 `docs/EXPLAIN.md` 7절
 
 ## 실행 환경
 

@@ -4,7 +4,7 @@
   python scripts/demo.py --text "3층 눌러줘" --seed 5001  부록 E 변화 조건 규칙으로 장면 생성
   python scripts/demo.py                                 문장을 입력받는다(빈 줄이면 끝)
   python scripts/demo.py --text "3층 눌러줘" --record out.mp4   실행하며 mp4로 저장
-  python scripts/demo.py --v2 --text "5층 눌러줘" --seed 4024     v2 파이프라인(브랜치 v2/teammate-ideas)
+  python scripts/demo.py --v2 --text "5층 눌러줘" --seed 4024     v2 파이프라인(격자 추정 + wrist 확인)
 """
 import argparse
 import sys
