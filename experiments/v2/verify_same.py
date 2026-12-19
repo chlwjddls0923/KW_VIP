@@ -12,15 +12,22 @@ from assist.protocol import official_trials, supplementary_trials, baseline_tria
 import run_v2, protocol_v2
 TIME = {"t_parse_ms", "t_perception_ms", "t_ik_ms", "t_wrist_ms"}
 def load(p): return {r["trial_id"]: r for r in csv.DictReader(open(p, encoding="utf-8"))}
+_METER = []
+def meter_once():
+    if not _METER:
+        _METER.append(run_v2.Meter())          # Assistant._monitor를 한 번만 감싼다(여러 번 감싸면 훅이 중첩됨)
+    return _METER[0]
 def cmp(name, trials, ref, version, mode="full", extra=False):
-    R = load(ref); bad = []; t0 = time.time(); meter = run_v2.Meter() if extra else None
+    R = load(ref); bad = []; t0 = time.time(); meter = meter_once() if extra else None
     c = SceneCache(mode=mode, version=version)
     for t in trials:
         row, rec = (meter.run(t, c) if extra else run_trial(t, c))
         if extra: row.update({k: run_v2._cell(rec.get(k)) for k in run_v2.EXTRA})
         d = [k for k in R[t.trial_id] if k not in TIME and str(row.get(k, "")) != R[t.trial_id][k]]
         if d: bad.append((t.trial_id, d[:4]))
-    c.close(); print(f"{name}: {len(trials)} rows, diff {len(bad)} {bad[:3]} ({time.time()-t0:.0f}s)", flush=True)
+    c.close()
+    cols = sorted({k for _, ks in bad for k in ks})
+    print(f"{name}: {len(trials)} rows, diff {len(bad)} (columns {cols}) {bad[:3]} ({time.time()-t0:.0f}s)", flush=True)
 which = sys.argv[1:] or ["v1", "v2eval", "v2dev"]
 if "v1" in which:
     cmp("v1 official", official_trials(), ROOT/"results/official_run1/trials.csv", "v1")

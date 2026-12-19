@@ -1,6 +1,7 @@
 # 계획서 단계 0: mujoco, kiwipiepy는 계획서가 고정한 버전, 나머지는 설치 시점 버전으로 고정
 mujoco==4.0.1
 kiwipiepy==0.24.1
+kiwipiepy_model==0.24.0      # 형태소 분석 모델. kiwipiepy 0.24.1은 0.24.x 아무 판이나 받으므로 고정
 numpy==2.4.6
 scipy==1.17.1
 pillow==13.0.0

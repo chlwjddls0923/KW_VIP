@@ -85,7 +85,7 @@ class Controller:
             self.tick(q0 + (q_goal - q0) * quintic(k / n))
 
     def move_line(self, p_from, p_to, z_des, speed):
-        """ee_site를 p_from → p_to 직선으로 옮긴다. 주기마다 직전 해에서 IK(max_nfev 8)."""
+        """도구점을 p_from → p_to 직선으로 옮긴다(v1: ee_site, v2: 손목 캡슐 끝). 주기마다 직전 해에서 IK(max_nfev 8)."""
         p_from = np.asarray(p_from, dtype=float)
         p_to = np.asarray(p_to, dtype=float)
         n = max(1, int(np.ceil(np.linalg.norm(p_to - p_from) / speed / CONTROL_DT)))

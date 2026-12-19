@@ -4,10 +4,20 @@
       → head 촬영 → detect_v2(RANSAC 평면, 1:1 할당) → 파란 성분으로 패널 격자 맞춤
       → 목표 층 후보: 읽은 라벨이 있으면 그 중심, 없으면 라벨을 못 읽은 칸들(아래 줄부터)
       → 후보마다: IK → 경로 충돌 검사(필요하면 15 cm 후퇴 경유점 1회) → 접근 자세로 이동
-        → wrist 촬영으로 목표 숫자 확인·중심 보정 → (확인 안 되면 관찰 자세로 돌아가 다음 후보)
+        → wrist 촬영으로 목표 숫자 확인·중심 보정
+          · 격자로 추정한 칸에서 다른 숫자가 보이면 관찰 자세로 돌아가 다음 칸
+          · head가 읽은 버튼인데 wrist가 같은 자리에서 다른 숫자를 읽으면 누르지 않고 돌아온다(mismatch)
+          · head가 읽은 버튼을 wrist가 못 읽으면(숫자가 화면에 없음) head 추정으로 누른다
       → 보정한 접근점에서 직선 누름 → 결과 → 대기 자세.
-제어: 적분 보상(KI 4/s). 장면: 팔 전체 충돌(Scene(arm_collision=True)).
+제어: 적분 보상(KI 8/s, motion.KI). IK는 손목 캡슐 끝을 맞춘다. 장면: 팔 전체 충돌(Scene(arm_collision=True)).
 판단과 동작에는 시뮬레이터 정답을 쓰지 않는다. 사전 정보: 패널 설계의 버튼 배치(2×3 격자)와 패널에 쓰인 숫자 목록.
+
+설계 선택(발표에서 밝힐 것): head가 목표 층을 못 읽었지만 그 층이 패널에 쓰인 숫자(1~6층)이면, 가려졌다고 보고
+가까이 가서 확인한다. 그래서 끝내 못 찾고 '수행 불가'로 답하는 경우에도 팔은 접근했다가 돌아온다.
+패널에 없는 층(7층 등)은 움직이지 않고 바로 거절한다.
+
+기록 열의 뜻: seen_floors = head 또는 wrist로 읽은 층(판정용), head_seen_floors = head만 읽은 층,
+t_ik_ms = 접근 자세 IK 1회 시간(v1과 같은 뜻, 마지막으로 시도한 후보 기준).
 """
 import time
 
@@ -58,11 +68,11 @@ class AssistantV2(Assistant):
             qs.append(q)
         return qs
 
-    def _safe_route(self, plan, center, normal):
+    def _safe_route(self, plan, center, normal, panel_center=None):
         """반환: (경유 자세 목록 또는 None, 최소 여유 m, 위치)."""
         q0 = self.ctl.q_cmd.copy()
         line = self._line_qs(plan)
-        ok, worst, where = self.checker.check(q0, plan, center, normal, line)
+        ok, worst, where = self.checker.check(q0, plan, center, normal, line, panel_center)
         if ok:
             return [plan["q_app"]], worst, where
         # 법선 방향 15 cm 후퇴 경유점 1회
@@ -70,8 +80,8 @@ class AssistantV2(Assistant):
         q_ret, e, _ = self.ctl.ik.solve(p_ret, -normal, plan["q_app"], tip=self.ctl.tip)
         if e > 0.002:
             return None, worst, where
-        ok1, w1, wh1 = self.checker.check(q0, {"q_app": q_ret}, center, normal)
-        ok2, w2, wh2 = self.checker.check(q_ret, plan, center, normal, line)
+        ok1, w1, wh1 = self.checker.check(q0, {"q_app": q_ret}, center, normal, (), panel_center)
+        ok2, w2, wh2 = self.checker.check(q_ret, plan, center, normal, line, panel_center)
         if ok1 and ok2:
             return [q_ret, plan["q_app"]], min(w1, w2), "waypoint"
         return None, min(w1, w2), wh1 if w1 < w2 else wh2
@@ -96,7 +106,8 @@ class AssistantV2(Assistant):
                    parsed_floor=None, seen_floors=[], plan_ok=None, tilt_deg=None, t_parse_ms=None,
                    t_perception_ms=None, t_ik_ms=None, t_task=None, detections=[], reason=None,
                    inferred=False, candidates_tried=0, wrist_confirmed=None, wrist_shift_mm=None,
-                   wrist_read=[], t_wrist_ms=None, route=None, clearance_mm=None, grid_ok=None)
+                   wrist_read=[], t_wrist_ms=None, route=None, clearance_mm=None, grid_ok=None,
+                   grid_ambiguous=None)
 
         # 1) 명령 해석 (v1과 같음)
         t = time.perf_counter()
@@ -141,16 +152,17 @@ class AssistantV2(Assistant):
             return self._finish_still(out, message_ko(out["reason"], n))
 
         # 4) 후보마다 접근 → wrist 확인
-        chosen = None
+        chosen, mismatch = None, False
+        panel_center = grid["panel_center"] if grid is not None else None
+        out["grid_ambiguous"] = grid["ambiguous"] if grid is not None else None
         for center, normal, src in cands:
             out["candidates_tried"] += 1
-            t = time.perf_counter()
             plan = self.ctl.plan_press(center, normal)
-            out["t_ik_ms"] = (time.perf_counter() - t) * 1000
+            out["t_ik_ms"] = plan["t_ik_ms"]
             out["plan_ok"], out["tilt_deg"] = plan["ok"], plan["tilt_deg"]
             if not plan["ok"]:
                 continue
-            route, clear, where = self._safe_route(plan, center, normal)
+            route, clear, where = self._safe_route(plan, center, normal, panel_center)
             out["clearance_mm"] = clear * 1000
             if route is None:
                 out["route"] = f"blocked:{where}"
@@ -172,15 +184,21 @@ class AssistantV2(Assistant):
                 out["wrist_shift_mm"] = float(np.linalg.norm(hit["center"] - center) * 1000)
                 chosen = (hit["center"], hit["normal"], plan)
                 break
-            if src == "head":                         # head가 읽은 버튼은 wrist가 못 읽어도 head 추정으로 누른다
+            if src == "head":
                 out["wrist_confirmed"] = False
-                chosen = (center, normal, plan)
+                if read and n not in read:            # 같은 자리에서 다른 숫자를 읽었다: 누르지 않고 돌아온다
+                    mismatch = True
+                    self.ctl.move_joint(Q_OBSERVE, 2.0)
+                    break
+                chosen = (center, normal, plan)       # wrist 화면에 숫자가 없다: head 추정으로 누른다
                 break
             self.ctl.move_joint(Q_OBSERVE, 2.0)       # 다른 숫자였다: 돌아가서 다음 칸
 
         if chosen is None:
             out["action"], out["floor"] = "REJECT", n
-            if out["route"] and out["route"].startswith("blocked"):
+            if mismatch:
+                out["reason"] = "mismatch"
+            elif out["route"] and out["route"].startswith("blocked"):
                 out["reason"] = "unreachable"
             elif out["plan_ok"] is False and out["route"] is None:
                 out["reason"] = "unreachable"

@@ -28,7 +28,8 @@ def fit_grid(dets, blobs=()):
     depth = float(np.median([d["center"] @ normal for d in dets]))
     slots = list(POSITIONS)
     offs = np.array([[SIGN_X * POSITIONS[k][0], POSITIONS[k][1]] for k in slots])
-    best, best_key, n_tied = None, None, 0
+    best, best_key = None, None
+    tie_count = {}                                   # (on, -off)별 가설 수: 최선과 같은 점수의 가설이 둘 이상이면 모호
     seen_t = []
     for i in range(len(dets)):
         for k in range(len(slots)):
@@ -48,10 +49,9 @@ def fit_grid(dets, blobs=()):
             else:
                 on = off = 0
             key = (on, -off, -res)
+            tie_count[key[:2]] = tie_count.get(key[:2], 0) + 1
             if best_key is None or key > best_key:
-                best_key, best, n_tied = key, (res, t, near), 1
-            elif key[:2] == best_key[:2]:
-                n_tied += 1
+                best_key, best = key, (res, t, near)
     if best is None:
         return None
     res, t, near = best
@@ -59,7 +59,8 @@ def fit_grid(dets, blobs=()):
                for j, k in enumerate(slots)}
     seen = {slots[j]: dets[i]["floor"] for i, j in enumerate(near.tolist())}
     return {"centers": centers, "seen": seen, "residual": res, "normal": normal.copy(),
-            "blobs_on": best_key[0], "blobs_off": -best_key[1], "ambiguous": n_tied > 1}
+            "panel_center": e1 * t[0] + e2 * t[1] + normal * depth,   # 패널 원점(버튼 배치 기준점)을 라벨 앞면 평면에 놓은 점
+            "blobs_on": best_key[0], "blobs_off": -best_key[1], "ambiguous": tie_count[best_key[:2]] > 1}
 
 
 def empty_slots(grid):

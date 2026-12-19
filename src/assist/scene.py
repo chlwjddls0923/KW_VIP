@@ -84,12 +84,14 @@ def _lookat_xyaxes(pos, target, up=(0.0, 0.0, 1.0)):
     return np.concatenate([x, y])
 
 
-def build_scene(layout=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+def build_scene(layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
     """원본을 읽어 수정 장면 XML과 숫자 PNG를 out_dir에 만든다. 반환: (xml 경로, 사용한 layout).
     arm_collision=True (v2 작업 9): base_link 아래 팔 geom 전체를 팔 그룹(contype 2, conaffinity 1)으로 두어
     환경(1/1)과 충돌하게 한다. 팔끼리는 충돌하지 않는다(팀원 elevbot M4와 같은 방식)."""
+    if layout is not None and shuffle_seed is not None:
+        raise ValueError("layout과 shuffle_seed는 함께 줄 수 없다")
     if layout is None:
-        layout = default_layout()
+        layout = shuffled_layout(shuffle_seed) if shuffle_seed is not None else default_layout()
     layout = {int(n): (float(x), float(z)) for n, (x, z) in layout.items()}
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -158,8 +160,8 @@ def build_scene(layout=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision
 class Scene:
     """수정 장면 하나. reset으로 패널 위치·회전·조명을 바꾸고 팔을 관찰 자세로 둔다."""
 
-    def __init__(self, layout=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
-        self.xml_path, self.layout = build_scene(layout, radius, out_dir, arm_collision)
+    def __init__(self, layout=None, shuffle_seed=None, radius=DEFAULT_RADIUS, out_dir=BUILD, arm_collision=False):
+        self.xml_path, self.layout = build_scene(layout, shuffle_seed, radius, out_dir, arm_collision)
         self.arm_collision = arm_collision
         self.radius = radius
         self.model = mujoco.MjModel.from_xml_path(str(self.xml_path))

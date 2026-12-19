@@ -2,6 +2,7 @@
 
   .venv/bin/python experiments/v2/run_v2.py dev            v1 공식·추가 225회 조건(이미 본 시드), v2 코드 → results/v2/dev_seen_seeds/
   .venv/bin/python experiments/v2/run_v2.py eval v1|v2     data/eval_protocol_v2.json의 시행 → results/v2/eval_<v>/ (한 번만)
+  .venv/bin/python experiments/v2/run_v2.py eval2 v1|v2    data/eval_protocol_v2_r2.json(2차 사전 등록) → results/v2/eval2_<v>/ (한 번만)
 
 판정은 v1과 같은 protocol.judge. 추가 측정(채점 전용, 정답 사용)
   lateral_contact_mm  목표 slide가 처음 0.5 mm를 넘는 순간 손목 캡슐 끝(ee_site + 12 mm)과 라벨 중심의 법선 수직 거리
@@ -26,7 +27,7 @@ from assist.protocol import official_trials, supplementary_trials  # noqa: E402
 
 EXTRA = ["lateral_contact_mm", "arm_min_dist_mm", "arm_contact", "head_seen_floors", "inferred",
          "candidates_tried", "wrist_confirmed", "wrist_shift_mm", "wrist_read", "route", "clearance_mm",
-         "reason", "t_wrist_ms"]
+         "reason", "t_wrist_ms", "grid_ambiguous"]
 
 
 def _geoms(m):
@@ -158,8 +159,9 @@ def main():
     else:
         from protocol_v2 import load_trials
         version = sys.argv[2]
-        trials = load_trials()
-        out = ROOT / "results" / "v2" / f"eval_{version}"
+        rnd = "r2" if which == "eval2" else "r1"
+        trials = load_trials(rnd)
+        out = ROOT / "results" / "v2" / (f"eval2_{version}" if rnd == "r2" else f"eval_{version}")
     rows = run(trials, out, version)
     s = summarize(rows)
     (out / "summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")

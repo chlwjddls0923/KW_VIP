@@ -1,15 +1,20 @@
 """인식 시간과 결과 비교: 같은 220장면(공식 B·V 20 + 추가 200)을 한 번 렌더링해 두고 v1 detect, v2 head 단계(detect_v2 + blue_blobs)를 3번씩 잰다.
 
   .venv/bin/python experiments/v2/time_perception.py before|after   결과를 임시 폴더에 저장해 전후를 비교한다."""
-import sys, time, pickle, tempfile
+import hashlib, sys, time, pickle, tempfile
 from pathlib import Path
+import mujoco
 import numpy as np
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src"))
 from assist.scene import Scene
 from assist.camera import capture
 from assist import perception as P
 from assist.protocol import official_trials, supplementary_trials
-cache = Path(tempfile.gettempdir()) / "kwvip_frames.pkl"
+# 장면이 바뀌면 영상을 다시 만들도록 장면·카메라 코드, 원본 모델, mujoco 판을 캐시 이름에 넣는다
+_key = hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in ("src/assist/scene.py", "src/assist/camera.py",
+                                                                  "assets/wheelchair_piper_lite.xml"))
+                      + mujoco.__version__.encode()).hexdigest()[:12]
+cache = Path(tempfile.gettempdir()) / f"kwvip_frames_{_key}.pkl"
 if cache.exists():
     frames = pickle.loads(cache.read_bytes())
 else:

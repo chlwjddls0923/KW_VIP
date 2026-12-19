@@ -1,9 +1,9 @@
 {
-  "created": "2026-12-20T01:43:12",
-  "head_before_freeze": "9cce7ae0178b23c1abe61cd6dea03042c79fd7a3",
+  "created": "2026-12-20T02:24:43",
+  "head_before_freeze": "a99f9153a3ddab037a9458a9bc3cd0d30e379a66",
   "files": {
     "src/assist/nlu.py": "7cea5879a6218f3a7083038cec2ccc04048c6cb31226ad944c0a85861c39d06f",
-    "src/assist/reasons.py": "5c634118c72bf73c311984198d773a956ff5054e1f96dd358b253285c9013e7b",
+    "src/assist/reasons.py": "5db7685c7a6fd55912d941a7e164923c99b990f6a467020e2b6f5f2fdb6b5caf",
     "experiments/v2/team_eval.py": "d8457fbeec0305dab16f31c658d79d531e0327891a9a195a49fd4c40a9b27fd0",
     "experiments/v2/overlap.py": "712cc3f85f5bbcbe39a09c62afec3d31aa09a5e0b623c7e9fa44af4fdf3e2ee1"
   },

@@ -1,6 +1,9 @@
 """v2 평가 조건 (사전 등록). 실행 전에 data/eval_protocol_v2.json으로 커밋한다.
 
-  .venv/bin/python experiments/v2/protocol_v2.py write    조건 파일 작성 (이미 있으면 내용 비교만)
+  .venv/bin/python experiments/v2/protocol_v2.py write [r1|r2]   조건 파일 작성 (이미 있으면 내용 비교만)
+
+1차(r1, data/eval_protocol_v2.json): 아래 표. 2차(r2, data/eval_protocol_v2_r2.json): 같은 구성, 시드만 20001 이상
+(ID XB/XV/XL). 2차는 v2 보완(경로 검사 보완, head·wrist 불일치 시 누르지 않음) 뒤 다시 하는 평가다.
 
 시드는 v1(1001~8100)·사후 탐색(9001~9999)과 겹치지 않는 10001 이상.
 | 집합 | 시행 | 시드 | 조건 |
@@ -23,7 +26,9 @@ from assist.protocol import (OTHER_LIMIT, STILL_JOINT, STILL_SLIDE, SUCCESS_SLID
                              TIME_LIMIT, Trial, basic_trial, check_trials, variation_trial)
 from assist.scene import POSITIONS  # noqa: E402
 
-PATH = ROOT / "data" / "eval_protocol_v2.json"
+ROUNDS = {"r1": {"path": ROOT / "data" / "eval_protocol_v2.json", "base": 10000, "prefix": "W"},
+          "r2": {"path": ROOT / "data" / "eval_protocol_v2_r2.json", "base": 20000, "prefix": "X"}}
+PATH = ROUNDS["r1"]["path"]
 
 
 def low_trial(trial_id, seed):
@@ -39,10 +44,11 @@ def low_trial(trial_id, seed):
     return Trial(**d)
 
 
-def all_trials():
-    return ([basic_trial(f"WB{i:03d}", 10000 + i, "v2_basic") for i in range(1, 51)]
-            + [variation_trial(f"WV{i:03d}", 10100 + i, "v2_variation") for i in range(1, 101)]
-            + [low_trial(f"WL{i:03d}", 10300 + i) for i in range(1, 101)]
+def all_trials(rnd="r1"):
+    b, p = ROUNDS[rnd]["base"], ROUNDS[rnd]["prefix"]
+    return ([basic_trial(f"{p}B{i:03d}", b + i, "v2_basic") for i in range(1, 51)]
+            + [variation_trial(f"{p}V{i:03d}", b + 100 + i, "v2_variation") for i in range(1, 101)]
+            + [low_trial(f"{p}L{i:03d}", b + 300 + i) for i in range(1, 101)]
             + check_trials())
 
 
@@ -52,8 +58,8 @@ EVAL_FILES = ["src/assist/pipeline.py", "src/assist/pipeline_v2.py", "src/assist
               "src/assist/protocol.py", "experiments/v2/run_v2.py", "experiments/v2/protocol_v2.py"]
 
 
-def build():
-    trials = all_trials()
+def build(rnd="r1"):
+    trials = all_trials(rnd)
     return {
         "description": "v2 평가 조건. 실행 전에 커밋한다. v1 코드와 v2 코드를 같은 시행에 한 번씩 돌린다.",
         "success_criteria": {"success_slide_m": SUCCESS_SLIDE, "other_limit_m": OTHER_LIMIT,
@@ -75,22 +81,28 @@ def build():
     }
 
 
-def load_trials():
+def load_trials(rnd="r1"):
     """커밋된 조건 파일과 지금 생성한 조건·코드 해시가 같을 때만 시행 목록을 돌려준다."""
-    saved = json.loads(PATH.read_text(encoding="utf-8"))
-    now = build()
+    saved = json.loads(ROUNDS[rnd]["path"].read_text(encoding="utf-8"))
+    now = build(rnd)
     if saved["trials"] != now["trials"]:
         sys.exit("조건이 커밋된 파일과 다르다")
     bad = [f for f, h in saved["code_sha256"].items() if now["code_sha256"].get(f) != h]
     if bad:
         sys.exit(f"사전 등록 뒤 바뀐 코드: {bad}")
-    return all_trials()
+    return all_trials(rnd)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["write"]:
-        if PATH.exists():
-            same = json.loads(PATH.read_text(encoding="utf-8")) == build()
+    if len(sys.argv) >= 2 and sys.argv[1] == "write":
+        rnd = sys.argv[2] if len(sys.argv) > 2 else "r1"
+        path = ROUNDS[rnd]["path"]
+        if path.exists():
+            same = json.loads(path.read_text(encoding="utf-8")) == build(rnd)
             sys.exit(f"이미 있음. 지금 코드·조건과 같은가: {same}")
-        PATH.write_text(json.dumps(build(), ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"작성: {PATH} ({len(all_trials())}개 시행)")
+        data = build(rnd)
+        if rnd == "r2":
+            data["description"] = ("v2 2차 평가 조건(보완 뒤). 실행 전에 커밋한다. 1차(eval_protocol_v2.json)와 같은 구성, 시드만 20001 이상. "
+                                   "v1 코드와 v2 코드를 같은 시행에 한 번씩 돌린다.")
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"작성: {path} ({len(all_trials(rnd))}개 시행)")
